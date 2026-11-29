@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-11-23b">
+<meta name="app-ver" content="2026-11-29a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1035,7 +1035,7 @@ function doPrint() {
   const y = histYear, Z = yearSum(y);
   let rows = Z.ks.map(k => { const f = flowOf(db.months[k]); return `<tr><td>${ymLabel(k)}</td><td class="num">${money(f.income)}</td><td class="num">${money(f.inv)}</td><td class="num">${money(f.sav)}</td><td class="num">${money(f.debt)}</td><td class="num">${money(f.exp)}</td><td class="num">${f.hasIncome ? money(f.left) : '–'}</td></tr>`; }).join('');
   $('#print').innerHTML = `<h1>ปลูกเงิน · สรุปปี ${+y + 543}</h1><table class="tbl"><tr><th>เดือน</th><th>เงินเข้า</th><th>ลงทุน</th><th>เงินเก็บ</th><th>ใช้หนี้</th><th>ค่าใช้จ่าย</th><th>เหลือ</th></tr>${rows}</table>
-    <h2>รวมทั้งปี</h2>${yearSumHTML(Z)}<div class="credit">${CREDIT} · พิมพ์เมื่อ ${todayISO()}</div>`;
+    <h2>รวมทั้งปี</h2>${yearSumHTML(Z)}<div class="credit">${CREDIT} · พิมพ์เมื่อ ${(([y0, m0, d0]) => `${+d0} ${TH_MONTH_FULL[+m0 - 1]} ${+y0 + 543}`)(todayISO().split('-'))}</div>`;
   setTimeout(() => window.print(), 100);
 }
 function doCSV() {
@@ -1407,7 +1407,7 @@ const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); 
 const SUITE = {
   'สอนพิเศษ': { cols: { students: 'students', sessions: 'sessions', invoices: 'invoices' }, set: 'settings' },
   'หาร': { cols: { people: 'split_people', services: 'split_services', payments: 'split_payments' }, set: 'split_settings' },
-  'วันนี้': { cols: { tasks: 'today_tasks', rules: 'today_rules', occ: 'today_occ', pa: 'today_pa' }, set: 'today_settings' },
+  'วันนี้': { cols: { tasks: 'today_tasks', rules: 'today_rules', occ: 'today_occ', pa: 'today_pa', works: 'today_works', wfiles: 'today_wfiles' }, set: 'today_settings' },
   'ปลูกเงิน': { cols: { months: 'plook_months' }, set: 'plook_settings', setKey: 'set' },
 };
 async function suiteRead(app) {
@@ -1527,6 +1527,13 @@ render(); showSync();
 document.fonts.ready.then(() => { if (tab !== 'water') render(); });
 loadFirebase().catch(e => { console.warn(e); syncState = 'error'; showSync(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+// แอปที่เปิดค้างไว้ข้ามวัน/ข้ามเดือน: กลับมาเปิดแล้วให้เดือนในหน้าใช้จ่ายและแถบเตือนรดน้ำเป็นปัจจุบัน
+let lastYmSeen = thisYm();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (thisYm() !== lastYmSeen) { if (walletM === lastYmSeen) walletM = thisYm(); lastYmSeen = thisYm(); }
+  if (tab !== 'water') render();
+});
 window.__plook = { db, render, convertOld, replaceAll, totalsAt, putMonth, putSet, get draft() { return draft; } };
 </script>
 <script>
