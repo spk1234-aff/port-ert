@@ -598,21 +598,20 @@ const sv = v => v == null ? '' : String(v);
 const dShort = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${TH_MONTHS[m - 1]}`; };
 const tutorMissing = () => (linkData.tutor?.list || []).filter(t => !draft.tutor.some(x => x.iv === t.iv));
 function makeDraft(m) {
-  const kept = storedDraft(m); if (kept) { kept.restored = true; kept.linked = true; linkData = linksFor(m); return kept; }
-  const cur = db.months[m], prevK = monthKeys().filter(k => k < m).reverse(), prev = prevK.map(k => db.months[k]).find(x => x.done) || null;
-  const set = S(), d = { m, inc: {}, other: [], inv: {}, sav: {}, debt: {}, exp: {}, note: '', from: null };
-  const src = cur?.done ? cur : prev;
-  if (!cur?.done && prev) d.from = prev.m;
-  d.inc.salary = sv(src?.inc?.salary);
+  const kept = oldDraft(m); if (kept) { linkData = linksFor(m); return kept; }
+  // เดือนที่ยังไม่ได้บันทึก เริ่มจากศูนย์ทุกเดือน (ไม่ดึงยอดเดือนก่อนมาใส่) · ถ้าต้องการ ใช้ปุ่ม "ใช้รายการประจำเหมือนเดือนก่อน"
+  const cur = db.months[m];
+  const set = S(), d = { m, inc: {}, other: [], inv: {}, sav: {}, debt: {}, exp: {}, note: '', from: null, base: cur?.savedAt || 0 };
+  d.inc.salary = sv(cur?.inc?.salary);
   // เงินสอนพิเศษ: เข้าได้หลายครั้งต่อเดือน (หลายคน) เก็บเป็นรายการ
   d.tutor = cur?.tutor ? cur.tutor.map(t => ({ n: t.n, dt: t.d || '', a: sv(t.a), iv: t.iv || null, slip: t.slip || null, sf: t.sf || null })) : (+cur?.inc?.tutor ? [{ n: 'สอนพิเศษ', dt: '', a: sv(cur.inc.tutor), iv: null }] : []);
-  d.other = (src?.other || []).filter(o => cur?.done || !o.slip).map(o => ({ n: o.n, a: sv(o.a), slip: cur?.done ? o.slip || null : null, sf: cur?.done ? o.sf || null : null }));
+  d.other = (cur?.other || []).map(o => ({ n: o.n, a: sv(o.a), slip: o.slip || null, sf: o.sf || null }));
   d.slips = cur?.slips ? structuredClone(cur.slips) : [];
-  live(set.assets).forEach(a => { const c = cur?.inv?.[a.id]; d.inv[a.id] = { amt: sv(c ? c.amt : prev?.inv?.[a.id]?.amt), val: sv(c?.val) }; });
-  live(set.savings).forEach(s => { const c = cur?.sav?.[s.id]; d.sav[s.id] = c ? { dep: sv(c.dep), wd: sv(c.wd), int: sv(c.int) } : { dep: sv(prev?.sav?.[s.id]?.dep), wd: '', int: '' }; });
-  live(set.debts).forEach(x => { const c = cur?.debt?.[x.id]; d.debt[x.id] = sv(c != null ? c : (debtAt(x, ymAdd(m, -1)).bal > 0 ? (prev?.debt?.[x.id] ?? x.payment) : '')); });
-  billCats().forEach(c => { d.exp[c.id] = sv(cur?.done ? cur.exp?.[c.id] : prev?.exp?.[c.id]); });
-  if (cur?.done) Object.keys(cur.exp || {}).forEach(id => { if (!(id in d.exp)) d.exp[id] = sv(cur.exp[id]); });
+  live(set.assets).forEach(a => { const c = cur?.inv?.[a.id]; d.inv[a.id] = { amt: sv(c?.amt), val: sv(c?.val) }; });
+  live(set.savings).forEach(s => { const c = cur?.sav?.[s.id]; d.sav[s.id] = { dep: sv(c?.dep), wd: sv(c?.wd), int: sv(c?.int) }; });
+  live(set.debts).forEach(x => { const c = cur?.debt?.[x.id]; d.debt[x.id] = sv(c); });
+  billCats().forEach(c => { d.exp[c.id] = sv(cur?.exp?.[c.id]); });
+  Object.keys(cur?.exp || {}).forEach(id => { if (!(id in d.exp)) d.exp[id] = sv(cur.exp[id]); });
   d.note = cur?.note || '';
   queueMicrotask(() => { if (draft === d) { loadLinks(m); if (tab === 'water') render(); } });
   return d;
@@ -631,8 +630,6 @@ function loadLinks(m) {
   linkData = linksFor(m);
   if (!draft || draft.m !== m || draft.linked || (!linkData.tutor && !linkData.split)) return;
   draft.linked = true;
-  // เดือนที่ยังไม่ได้รด: ใส่ทุกรายการที่รับเงินแล้วจากแอปสอนพิเศษ และค่าแอปจากแอปหารให้เลย
-  if (linkData.tutor && !db.months[m]?.done) tutorMissing().forEach(t => draft.tutor.push({ ...t }));
 }
 // รายการในร่างที่แอปสอนพิเศษยกเลิกการรับเงินไปแล้ว (หรือย้ายไปเดือนอื่น)
 const tutorStale = () => !ext.invoices ? [] : draft.tutor.filter(x => x.iv && ext.invoices[x.iv] && !(linkData.tutor?.list || []).some(t => t.iv === x.iv));
@@ -654,7 +651,22 @@ function tutorSync(m) {
 }
 /* ร่างที่กรอกค้างไว้: จำไว้ในเครื่อง ปิดแอปแล้วเปิดใหม่ยังอยู่ */
 const DRAFT_KEY = 'plook-draft-v1';
-function persistDraft() { if (!draft) return; try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ m: draft.m, base: db.months[draft.m]?.savedAt || 0, d: draft })); } catch (e) {} }
+function oldDraft(m) {
+  const d = storedDraft(m); if (!d) return null;
+  if (d.from && !db.months[m]?.done) {
+    const t = d.touched || {}, pv = db.months[d.from];
+    if (!t.salary) d.inc.salary = '';
+    for (const id in d.exp) if (!t['exp:' + id]) d.exp[id] = '';
+    for (const id in d.inv) if (!t['inv:' + id]) d.inv[id].amt = '';
+    for (const id in d.sav) if (!t[`sav:${id}:dep`]) d.sav[id].dep = '';
+    for (const id in d.debt) if (!t['debt:' + id]) d.debt[id] = '';
+    d.other = (d.other || []).filter(o => o.slip || o.sf || !(pv?.other || []).some(x => x.n === o.n && +x.a === +o.a));
+  }
+  d.from = null; d.restored = true; d.linked = true; d.base = db.months[m]?.savedAt || 0; d.tutor ||= []; d.slips ||= [];
+  const f = draftFlow(d);
+  if (!(f.income - carryOf(m) || f.inv || f.sav || f.debt || f.exp || d.slips.length || Object.values(d.inv).some(r => r.val))) { localStorage.removeItem(DRAFT_KEY); return null; }
+  return d;
+}
 function storedDraft(m) { try { const st = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return st && st.m === m && st.base === (db.months[m]?.savedAt || 0) && st.d?.inc ? st.d : null; } catch (e) { return null; } }
 function draftFlow(d) {
   const n = v => +v || 0;
@@ -714,9 +726,11 @@ const rowHTML = (r, i, kind) => `<div class="lrw"><button class="lr" ${r.fixed ?
 
 function waterHTML() {
   if (!draft) draft = makeDraft(suggestMonth());
+  // ข้อมูลเดือนนี้ถูกแก้จากที่อื่น (เครื่องอื่น/หน้าอื่น): โหลดใหม่ให้ตรงกับที่บันทึกไว้
+  else if (!draft.restored && !$('#dlg').open && (db.months[draft.m]?.savedAt || 0) !== (draft.base || 0)) draft = makeDraft(draft.m);
   const d = draft, f = draftFlow(d), cur = db.months[d.m], G = waterGroups();
   let h = `<div class="monthpick"><button data-mv="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(d.m)}</div><button data-mv="1" aria-label="เดือนถัดไป">›</button></div>`;
-  h += `<div class="prefill">${d.restored ? 'กู้สิ่งที่กรอกค้างไว้ให้แล้ว <button class="sugg" data-act="draft-reset">ล้างแล้วเริ่มใหม่</button>' : cur?.done ? '✓ รดน้ำเดือนนี้แล้ว แก้ไขแล้วกดรดน้ำใหม่ได้' : d.from ? `เติมยอดจาก ${ymLabel(d.from)} ไว้ให้ แตะรายการเพื่อแก้` : 'กด + เพิ่มรายการ ทีละรายการ'}</div>`;
+  h += `<div class="prefill">${d.restored ? 'มีรายการที่กรอกค้างไว้ ยังไม่ได้บันทึก <button class="sugg" data-act="draft-keep">บันทึก</button> <button class="sugg" data-act="draft-reset">ล้างทิ้ง</button>' : cur?.done ? '✓ รดน้ำเดือนนี้แล้ว · เพิ่มหรือแก้รายการได้เลย ระบบบันทึกให้ทันที' : 'เดือนใหม่เริ่มจากศูนย์ · กด + เพิ่มรายการ ระบบบันทึกให้ทันที'}</div>`;
   // สรุปบนสุด
   const out = f.inv + f.sav + f.debt + f.exp, base = Math.max(f.income, out, 1);
   h += `<div class="card wsum"><div class="g3"><div><span>เงินเข้า</span><b class="num" style="color:var(--inc-t)">${money(f.income)}</b></div><div><span>จัดสรรแล้ว</span><b class="num" style="color:var(--debt-t)">${money(out)}</b></div><div><span>เหลือไว้ใช้จ่าย</span><b class="num ${f.left < 0 ? 'neg' : ''}">${money(f.left)}</b></div></div>
@@ -733,7 +747,8 @@ function waterHTML() {
     h += `<div class="step" style="${tyStyle(k)}"><h3><span class="dot" style="background:var(--c)"></span>${k === 'exp' ? 'บิล / ค่าใช้จ่ายรายเดือน' : TY[k][0]}<span class="tot num" style="color:var(--ct)">${money(totals[k])}</span></h3>${G[k].map((r, i) => rowHTML(r, i, 'slot')).join('')}
       <button class="addin" data-addtype="${k}">+ เพิ่ม${k === 'exp' ? 'บิล' : TY[k][0]}</button></div>`;
   }
-  if (!any) h += `<div class="card hint" style="text-align:center;padding:22px">ยังไม่มีรายการ กด <b>+ เพิ่มรายการ</b> ด้านล่าง</div>`;
+  if (!any) { const pm = prevDone(d.m);
+    h += `<div class="card hint" style="text-align:center;padding:22px">ยังไม่มีรายการ กด <b>+ เพิ่มรายการ</b> ด้านล่าง${pm ? `<div style="margin-top:12px"><button class="btn" data-act="copy-prev">ใช้รายการประจำเหมือนเดือน${ymLabel(pm).split(' ')[0]}</button></div><div style="margin-top:6px">(เงินเดือน บิล เงินเข้าพอร์ต เงินฝาก และค่างวดหนี้ · แก้ทีหลังได้)</div>` : ''}</div>`; }
   // มูลค่าพอร์ตสิ้นเดือน
   const as = live(S().assets);
   if (as.length) { const nv = as.filter(a => numOrNull(d.inv[a.id]?.val) != null).length;
@@ -743,10 +758,22 @@ function waterHTML() {
     ${d.slips.length ? slipRowsHTML(d.slips, true) : '<div class="hint">เลือกรูปสลิป (ได้หลายรูป) แอปจะอ่านยอดและใส่เป็นรายการให้ รูปเก็บลง Google Drive</div>'}</div>`;
   h += `<div class="card"><label class="f">📝 บันทึกเพิ่มเติม<textarea class="in name" data-k="note" rows="2" style="width:100%;font-size:21px" placeholder="เช่น เดือนนี้จ่ายค่าเทอม">${esc(d.note)}</textarea></label></div>`;
   if (cur) h += `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn danger sm" data-act="month-del">ลบข้อมูลเดือนนี้</button></div>`;
-  h += `<div class="sumbar" id="sumbar"><button class="btn addbtn" data-act="water-add">+ เพิ่มรายการ</button><div class="c">เหลือใช้จ่าย<b class="num" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${money(f.left)}</b></div><button class="btn" data-act="save">รดน้ำ ✓</button></div>`;
+  h += `<div class="sumbar" id="sumbar"><button class="btn addbtn" data-act="water-add">+ เพิ่มรายการ</button><div class="c">เหลือใช้จ่าย<b class="num" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${money(f.left)}</b></div><button class="btn" data-act="save">เสร็จ ✓</button></div>`;
   return h;
 }
 function setDraftVal(k, v) { if (k === 'note') draft.note = v; }
+const prevDone = m => monthKeys().filter(k => k < m && db.months[k].done).pop() || null;
+// คัดลอกรายการประจำจากเดือนล่าสุดที่รดน้ำแล้ว (เฉพาะช่องที่ยังว่าง)
+function copyPrev() {
+  const d = draft, pm = prevDone(d.m), p = pm && db.months[pm]; if (!p) return;
+  const fill = (k, v) => { if (+v && !+slotGet(k)) slotSet(k, sv(v)); };
+  fill('salary', p.inc?.salary);
+  billCats().forEach(c => fill('exp:' + c.id, p.exp?.[c.id]));
+  live(S().assets).forEach(a => fill('inv:' + a.id, p.inv?.[a.id]?.amt));
+  live(S().savings).forEach(s => fill(`sav:${s.id}:dep`, p.sav?.[s.id]?.dep));
+  live(S().debts).forEach(x => { if (debtAt(x, ymAdd(d.m, -1)).bal > 0) fill('debt:' + x.id, p.debt?.[x.id] ?? x.payment); });
+  if (commitDraft()) toast(`ใส่รายการประจำจาก ${ymLabel(pm)} แล้ว แตะรายการเพื่อแก้ยอด`); else render();
+}
 
 /* ---------- หน้าต่างเพิ่มรายการ (แป้นตัวเลข) ----------
    o = { title, types:[k], opts:{k:[{v,name,sub,note,date,warn}]}, type, pick, amt, note, date, month, lockType, onSave(st), onDel, hint(st) } */
@@ -801,7 +828,7 @@ function waterPad(type, slot) {
       else if (st.pick === 'other') { const t = { n: st.note.trim() || 'รายได้อื่น', a: String(st.amt) }; if (editing) Object.assign(d.other[+slot.split(':')[1]], t); else d.other.push({ ...t, slip: null, sf: null }); }
       else slotSet(st.pick, editing || isPre(st.pick) ? st.amt : r2((+slotGet(st.pick) || 0) + st.amt));
       if (!/^(tutor|other)$/.test(st.pick)) (d.touched ||= {})[st.pick] = 1;
-      persistDraft(); render(); toast('บันทึกรายการแล้ว อย่าลืมกด รดน้ำ ✓');
+      commitOrRender(); toast('บันทึกรายการแล้ว ✓');
     },
     onDel: editing ? () => waterDel(slot) : null,
   });
@@ -809,7 +836,7 @@ function waterPad(type, slot) {
 function waterDel(slot) {
   const d = draft, [a, i] = slot.split(':');
   if (a === 'tutor') d.tutor.splice(+i, 1); else if (a === 'other') d.other.splice(+i, 1); else slotSet(slot, '');
-  persistDraft(); render();
+  commitOrRender();
 }
 function portValSheet() {
   const d = draft, as = live(S().assets);
@@ -817,7 +844,7 @@ function portValSheet() {
     <div class="hint">ดูมูลค่าในแอปของแต่ละพอร์ตแล้วใส่ ช่องที่เว้นไว้ แอปจะประมาณจากเงินที่ใส่</div>
     ${as.map(a => { const p = assetAt(a, ymAdd(d.m, -1)).value + (+d.inv[a.id]?.amt || 0); return `<div class="fl">${icoHTML(a, 1)}<div class="lab"><div>${esc(a.name)}</div><div class="meta">ประมาณ ${money(p)}</div></div><input class="in num" type="text" inputmode="decimal" data-pv="${a.id}" value="${esc(d.inv[a.id]?.val ?? '')}" placeholder="${money(p)}" autocomplete="off"></div>`; }).join('')}
     <button class="bigbtn" id="pvOk">ตกลง</button>`);
-  $('#pvOk').onclick = () => { $('#sheet').querySelectorAll('[data-pv]').forEach(i => { (d.inv[i.dataset.pv] ||= { amt: '', val: '' }).val = i.value.replace(/,/g, '').trim(); }); persistDraft(); closeSheet(); render(); };
+  $('#pvOk').onclick = () => { $('#sheet').querySelectorAll('[data-pv]').forEach(i => { (d.inv[i.dataset.pv] ||= { amt: '', val: '' }).val = i.value.replace(/,/g, '').trim(); }); closeSheet(); commitOrRender(); };
 }
 
 /* ---------- ใช้จ่าย (กระป๋องรายเดือน) ---------- */
@@ -901,8 +928,9 @@ function walletClose() {
     putWallet(m, x => { x.close = c; }); closeSheet(); toast('ปิดเดือนแล้ว 🌱');
   };
 }
-function saveDraft() {
-  const d = draft, n = numOrNull, out = { m: d.m, inc: {}, other: [], inv: {}, sav: {}, debt: {}, exp: {}, note: d.note.trim(), done: true, savedAt: Date.now() };
+function commitDraft() {
+  const d = draft; if (!d) return false;
+  const n = numOrNull, out = { m: d.m, inc: {}, other: [], inv: {}, sav: {}, debt: {}, exp: {}, note: d.note.trim(), done: true, savedAt: Date.now() };
   if (n(d.inc.salary) != null) out.inc.salary = r2(d.inc.salary);
   out.tutor = d.tutor.filter(o => n(o.a)).map(o => ({ n: o.n.trim() || 'สอนพิเศษ', d: o.dt || '', a: r2(o.a), iv: o.iv || null, slip: o.slip || null, sf: o.sf || null }));
   if (out.tutor.length) out.inc.tutor = r2(out.tutor.reduce((t, o) => t + o.a, 0));
@@ -914,11 +942,19 @@ function saveDraft() {
   for (const [id, v] of Object.entries(d.exp)) if (n(v)) out.exp[id] = r2(v);
   // เก็บข้อมูลของพอร์ต/บัญชีที่ซ่อนไว้ (ไม่ได้แสดงในฟอร์ม) ไม่ให้หาย
   const old = db.months[d.m];
+  const has = Object.keys(out.inc).length || out.tutor.length || out.other.length || out.slips.length || out.note || ['inv', 'sav', 'debt', 'exp'].some(k => Object.keys(out[k]).length);
+  if (!old && !has) return false;   // เดือนว่าง ยังไม่ต้องสร้าง
   if (old) for (const sec of ['inv', 'sav', 'debt', 'exp']) for (const [id, v] of Object.entries(old[sec] || {})) if (!(id in d[sec])) out[sec][id] = v;
   if (old?.w) out.w = old.w; if (old?.close) out.close = old.close;
-  localStorage.removeItem(DRAFT_KEY);
+  localStorage.removeItem(DRAFT_KEY); d.restored = false; d.base = out.savedAt;
   putMonth(out);
-  toast(`รดน้ำ ${ymLabel(d.m)} แล้ว 🌱`);
+  return true;
+}
+const commitOrRender = () => { if (!commitDraft()) render(); };
+function saveDraft() {
+  const d = draft, cur = db.months[d.m];
+  if (d.restored || (cur?.note || '') !== d.note.trim()) commitDraft();
+  if (db.months[d.m]?.done) toast(`รดน้ำ ${ymLabel(d.m)} แล้ว 🌱`);
   draft = null; tab = 'home'; localStorage.setItem('plook-tab', 'home'); render(); window.scrollTo(0, 0);
 }
 
@@ -1064,12 +1100,12 @@ function bindView() {
   v.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { if (confirm('ลบรายการนี้?')) walletDel(b.dataset.wdel); });
   if (tab !== 'water') return;
   v.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { draft = makeDraft(ymAdd(draft.m, +b.dataset.mv)); render(); });
-  v.querySelectorAll('[data-k]').forEach(i => i.oninput = () => setDraftVal(i.dataset.k, i.value));
+  v.querySelectorAll('[data-k]').forEach(i => { i.oninput = () => setDraftVal(i.dataset.k, i.value); i.onchange = () => { if ((db.months[draft.m]?.note || '') !== draft.note.trim()) commitDraft(); }; });
   v.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => waterPad(null, b.dataset.slot));
   v.querySelectorAll('[data-slotdel]').forEach(b => b.onclick = () => waterDel(b.dataset.slotdel));
   v.querySelectorAll('[data-addtype]').forEach(b => b.onclick = () => waterPad(b.dataset.addtype));
   const sfIn = v.querySelector('#slipFile'); if (sfIn) sfIn.onchange = e => { const fs = e.target.files; if (fs?.length) importSlips(fs); e.target.value = ''; };
-  v.querySelectorAll('[data-slipdel]').forEach(b => b.onclick = () => { const s = draft.slips.find(x => x.id === b.dataset.slipdel); if (!s || !confirm(`เอาสลิป ${money(s.a, 2)} บาท ออก? ยอดในรายการจะลดลงด้วย`)) return; applySlip(s, -1); draft.slips = draft.slips.filter(x => x !== s); if (s.f) driveCall({ action: 'trash', id: s.f }).catch(() => {}); render(); });
+  v.querySelectorAll('[data-slipdel]').forEach(b => b.onclick = () => { const s = draft.slips.find(x => x.id === b.dataset.slipdel); if (!s || !confirm(`เอาสลิป ${money(s.a, 2)} บาท ออก? ยอดในรายการจะลดลงด้วย`)) return; applySlip(s, -1); draft.slips = draft.slips.filter(x => x !== s); if (s.f) driveCall({ action: 'trash', id: s.f }).catch(() => {}); commitOrRender(); });
 }
 const ACT = {
   'go-water': () => { draft = makeDraft(suggestMonth()); go('water'); },
@@ -1081,8 +1117,10 @@ const ACT = {
   'w-top': () => walletPad('top'),
   'w-close': () => walletClose(),
   'w-unclose': () => { if (confirm('ยกเลิกการปิดเดือนนี้? ยอดที่ลงพอร์ต/โปะหนี้ และยอดยกไปเดือนหน้าจะถูกเอาออก')) putWallet(walletM, x => { delete x.close; }); },
-  'tutor-pull': () => { tutorMissing().forEach(t => draft.tutor.push({ ...t })); render(); },
-  'tutor-drop': () => { const st = tutorStale(); draft.tutor = draft.tutor.filter(x => !st.includes(x)); render(); },
+  'tutor-pull': () => { tutorMissing().forEach(t => draft.tutor.push({ ...t })); commitOrRender(); },
+  'tutor-drop': () => { const st = tutorStale(); draft.tutor = draft.tutor.filter(x => !st.includes(x)); commitOrRender(); },
+  'copy-prev': () => copyPrev(),
+  'draft-keep': () => { if (commitDraft()) toast('บันทึกแล้ว ✓'); else { draft.restored = false; render(); } },
   'tutor-sync': b => tutorSync(b.dataset.m),
   'draft-reset': () => { const m = draft.m, keep = new Set((db.months[m]?.slips || []).map(x => x.f)); draft.slips.forEach(x => { if (x.f && !keep.has(x.f)) driveCall({ action: 'trash', id: x.f }).catch(() => {}); }); localStorage.removeItem(DRAFT_KEY); draft = makeDraft(m); render(); },
   save: () => { document.activeElement?.blur?.(); saveDraft(); },
@@ -1358,7 +1396,7 @@ function reviewSlip(blob, p, i, n) {
       s.f = await storeSlip(blob, s);
       const key = normKey(inc ? p.from : (p.to || p.from)).slice(0, 24);
       if (key.length >= 4 && !MY_NAME_RE.test(key) && S().slipMap?.[key] !== t) putSet({ slipMap: { ...(S().slipMap || {}), [key]: t } });
-      applySlip(s, 1, addOn); draft.slips.push(s); persistDraft(); done('ok');
+      applySlip(s, 1, addOn); draft.slips.push(s); commitDraft(); done('ok');
     };
   });
 }
@@ -1375,7 +1413,7 @@ async function importSlips(files) {
     const r = await reviewSlip(blob, p, i, list.length);
     if (r === 'ok') ok++; if (r === 'stop') break;
   }
-  closeSheet(); render(); if (ok) toast(`เพิ่มสลิป ${ok} ใบแล้ว อย่าลืมกด รดน้ำ ✓`);
+  closeSheet(); render(); if (ok) toast(`เพิ่มและบันทึกสลิป ${ok} ใบแล้ว ✓`);
 }
 const slipImgCache = {};
 async function viewSlip(fid) {
@@ -1519,8 +1557,6 @@ function showSync() {
 /* ====================== เริ่มต้น ====================== */
 window.addEventListener('error', e => toast('เกิดข้อผิดพลาด: ' + (e.message || '')));
 $('#btnSettings').onclick = showSettings;
-const SKIP_DIRTY = '[data-wm],[data-w],[data-wdel],[data-mv],[data-act="save"],[data-act="month-del"],[data-act="draft-reset"],[data-act="go-water"],[data-act="settings"],[data-slipv]';
-for (const ev of ['input', 'click']) $('#view').addEventListener(ev, e => { if (tab !== 'water' || !draft) return; if (ev === 'click' && (!e.target.closest('button') || e.target.closest(SKIP_DIRTY))) return; setTimeout(() => { if (tab === 'water') persistDraft(); }, 0); });
 loadFrom(localStorage.getItem('plook-signed-in') ? MIRROR_KEY : LOCAL_KEY);
 if (!localStorage.getItem('plook-signed-in')) migrateCats();
 render(); showSync();
