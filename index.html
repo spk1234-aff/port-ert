@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-11-29b">
+<meta name="app-ver" content="2026-12-16a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -212,6 +212,73 @@ label.f input,label.f select,label.f textarea{color:var(--text);font-size:22px;b
   .in{width:124px;font-size:22px} .pair .in{width:100px}
   .monthpick .m{min-width:0;font-size:27px}
 }
+
+/* ===== ชุดหน้าตา 2026-12: การ์ดนูน เงาล่าง ตัวเลขเด่น ===== */
+:root{--edge:#cfe2d6;--paper:#f2f8f4;--line:#dbe9e0}
+body{background:linear-gradient(180deg,#eaf5ee 0,#f2f8f4 240px) no-repeat,var(--paper)}
+header{background:linear-gradient(135deg,#17865a,#0f6541);box-shadow:0 3px 0 var(--g2);border-radius:0 0 22px 22px;padding-bottom:10px}
+header h1{letter-spacing:.2px}
+.iconbtn{box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .08s}
+.iconbtn:active,.btn:active,.bigbtn:active,.chip:active,.tile:active,.acard:active,.mcell:active{transform:translateY(2px);box-shadow:none}
+main{padding-top:16px}
+h2{font-size:26px;color:var(--text);margin:24px 4px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+h2 .sub{margin-left:auto}
+h2 .more{margin-left:auto;border:0;background:none;color:var(--g);font-size:20px;font-weight:700;cursor:pointer;padding:0 2px}
+.card,.step,.acard,.goalhero,.hero,.empty{border:1px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--edge),0 14px 26px -22px rgba(13,92,59,.45)}
+.card,.step{padding:14px 16px}
+.goalhero{background:linear-gradient(180deg,#e9f7ef 0,#fff 62%)}
+.gtext .v{font-size:54px;letter-spacing:-.5px}
+.banner{border:1px solid #bfe3cf;border-style:solid;background:#e6f5ec;border-radius:20px;box-shadow:0 3px 0 #c5e3d1}
+.btn{border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 0 var(--edge);padding:6px 16px;transition:transform .08s}
+.btn.primary{box-shadow:0 3px 0 var(--g2)}
+.btn.ghost{box-shadow:none}
+.btn.sm{box-shadow:0 2px 0 var(--edge)}
+.bigbtn{min-height:58px;border-radius:18px;box-shadow:0 4px 0 var(--g2);transition:transform .08s}
+.bigbtn.alt{box-shadow:inset 0 0 0 2px var(--g),0 4px 0 #bfe0cd}
+.bigbtn:disabled{box-shadow:none}
+.chip{border:1px solid var(--line);box-shadow:0 2px 0 var(--edge);padding:3px 16px;transition:transform .08s}
+.chip.on{box-shadow:0 2px 0 var(--g2)}
+.in,label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 2px 0 #eef4f0}
+.monthpick button{border:1px solid var(--line);box-shadow:0 2px 0 var(--edge)}
+.mcell{border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 0 var(--edge)}
+.wbig{font-size:54px}.big{font-size:27px}
+.goalbar,.wbar{height:14px;background:#e3eee7}.paybar{height:12px}
+.sumbar{border-radius:20px;box-shadow:0 4px 0 #083f28,0 14px 26px -12px rgba(13,92,59,.7)}
+.keys button{box-shadow:0 2px 0 var(--edge);border-radius:14px}
+.opt{border:1px solid var(--line);box-shadow:0 2px 0 var(--edge)}
+dialog{border-radius:26px}
+.nwrow{padding:6px 0}
+/* เมนูล่าง */
+nav.tabs{border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -3px 0 var(--edge),0 -12px 26px -18px rgba(13,92,59,.5);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav.tabs button{flex:1;min-width:0;font-size:16px;padding:4px 0 3px;border-radius:16px;line-height:1.1;white-space:nowrap}
+nav.tabs .ti{width:40px;height:36px;background:none;border-radius:12px}
+nav.tabs .ti svg{width:34px;height:34px}
+nav.tabs button.on{background:#dff2e7;box-shadow:inset 0 -3px 0 #a9d9bd}
+nav.tabs button.on .ti{background:none;box-shadow:none}
+/* การ์ดสรุป 4 ช่องในหน้าแรก */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{--c:var(--g);text-align:left;font:inherit;cursor:pointer;border-radius:20px;padding:10px 12px 9px;display:flex;flex-direction:column;line-height:1.15;min-width:0;
+  background:linear-gradient(180deg,#fff 35%,color-mix(in srgb,var(--c) 15%,#fff));border:1px solid color-mix(in srgb,var(--c) 28%,#fff);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 32%,#fff);transition:transform .08s}
+.tile .tn{font-size:21px;font-weight:700;display:flex;align-items:center;gap:6px}
+.tile .tn i{font-style:normal;font-size:20px}
+.tile .tv{font-size:25px;font-weight:700;color:color-mix(in srgb,var(--c) 82%,#000);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .ts{font-size:16px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ป้ายสถานะ */
+.pill{display:inline-flex;align-items:center;font-size:16px;font-weight:700;border-radius:999px;padding:0 10px;color:#fff;background:#8a978f;white-space:nowrap;line-height:1.35}
+.pill.today{background:#1f9d57}.pill.tmr{background:#2f7fd0}.pill.late{background:#d8492f}.pill.soon{background:#c8901c}.pill.ok{background:#e3f4ea;color:var(--g2)}
+/* เงินให้ยืม */
+.lsum{display:flex;align-items:center;gap:12px}
+.lsum .lv{font-size:50px;font-weight:700;line-height:1.05;color:#b7791a;white-space:nowrap}.lsum .pill{margin-top:4px}
+.loan{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;margin-top:10px}
+.loan .lh{display:flex;align-items:center;gap:8px;font-size:25px;font-weight:700;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.loan .lg{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:19px;color:var(--mute);flex-wrap:wrap;align-items:center}
+.loan .lg b{color:var(--text);font-size:24px;margin-left:4px}
+.loan.paid{opacity:.7}
+.payrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+/* ซ่อนยอดเงิน */
+body.hide-amt .num:not(input){filter:blur(.42em);user-select:none}
+@media (max-width:520px){header{gap:6px;padding-left:10px;padding-right:10px}header img{width:36px;height:36px}.iconbtn{width:38px;height:38px;font-size:20px}.gtext .v{font-size:48px}.wbig{font-size:48px}.lsum .lv{font-size:42px}.plantbox{width:150px}}
 </style>
 </head>
 <body>
@@ -219,6 +286,7 @@ label.f input,label.f select,label.f textarea{color:var(--text);font-size:22px;b
   <img src="icon-192.png" alt="">
   <h1>ปลูกเงิน</h1>
   <span id="sync"></span>
+  <button class="iconbtn" id="btnEye" title="ซ่อน/แสดงยอดเงิน" aria-label="ซ่อนหรือแสดงยอดเงิน"></button>
   <button class="iconbtn" id="btnSettings" title="ตั้งค่า" aria-label="ตั้งค่า">⚙️</button>
 </header>
 <main id="view"></main>
@@ -250,7 +318,7 @@ const NEW_CATS = [['elec', 'ค่าไฟ', '💡', 'bill'], ['wtr', 'ค่�
   ['food', 'ค่ากิน', '🍚', 'daily'], ['travel', 'ค่าเดินทาง', '🚌', 'daily'], ['fuel', 'ค่าน้ำมัน', '⛽', 'daily'], ['goods', 'ของใช้', '🛒', 'daily'], ['misc', 'อื่น ๆ', '🧾', 'daily']].map(([id, name, emoji, kind]) => ({ id, name, emoji, kind }));
 const DEFAULT_CATS = NEW_CATS;
 const CAT_EMOJI = ['💳','🛍️','📲','🚰','🌐','🚌','🏠','💡','📱','🎬','🍚','⛽','👪','🛡️','🧾','🛒','👕','💊','🎁','✈️','📚','🐶','🚗','💇','☕','🎮'];
-const DEFAULT_SET = { assets: [], savings: [], debts: [], cats: DEFAULT_CATS, goal: { name: 'ล้านแรก', target: 1000000 }, link: { tutor: true, split: true } };
+const DEFAULT_SET = { assets: [], savings: [], debts: [], cats: DEFAULT_CATS, goal: { name: 'ล้านแรก', target: 1000000 }, loans: [], link: { tutor: true, split: true } };
 
 /* ไอคอนพอร์ต/บัญชี/หนี้ (ชุดเดียวกับแอปเดิม) */
 const ICONS={
@@ -284,7 +352,8 @@ const TAB_SVG = {
   port: '<svg viewBox="0 0 200 200"><rect x="26" y="122" width="28" height="44" rx="6" fill="#f2a541"/><rect x="62" y="102" width="28" height="64" rx="6" fill="#ee8c2b"/><rect x="98" y="80" width="28" height="86" rx="6" fill="#e2701c"/><rect x="134" y="54" width="28" height="112" rx="6" fill="#c9530f"/><path d="M32 100 L74 80 L110 58 L152 32" stroke="#5a2a07" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 28 L156 30 L154 52" stroke="#5a2a07" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   hist: '<svg viewBox="0 0 200 200"><rect x="30" y="44" width="140" height="126" rx="20" fill="#fff" stroke="#3a2a78" stroke-width="10"/><path d="M30 64 a20 20 0 0 1 20 -20 h100 a20 20 0 0 1 20 20 v20 h-140z" fill="#ffb84d"/><rect x="58" y="28" width="12" height="32" rx="6" fill="#3a2a78"/><rect x="130" y="28" width="12" height="32" rx="6" fill="#3a2a78"/><g stroke="#3a2a78" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M86 102h22a10 10 0 010 20H86M86 122h25a11 11 0 010 22H86V102"/><path d="M100 94v58"/></g></svg>',
 };
-const TABS = [['home', 'ภาพรวม'], ['water', 'รดน้ำ'], ['wallet', 'ใช้จ่าย'], ['port', 'พอร์ต'], ['hist', 'ย้อนหลัง']];
+TAB_SVG.lend = '<svg viewBox="0 0 200 200"><circle cx="84" cy="88" r="46" fill="#e7b23a"/><circle cx="84" cy="88" r="31" fill="#f6d67c"/><path d="M84 70v36M72 80h17a8 8 0 010 16H72" stroke="#a9760c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 150c22-16 46-18 68-8l30 6c12 2 12 18-2 18H92" stroke="#1f8a5b" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 152l34-16c12-5 20 9 9 16l-42 24c-10 5-20 6-32 4l-40-8" stroke="#2fae74" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TABS = [['home', 'ภาพรวม'], ['water', 'รดน้ำ'], ['wallet', 'ใช้จ่าย'], ['port', 'พอร์ต'], ['lend', 'ให้ยืม'], ['hist', 'ย้อนหลัง']];
 
 /* ====================== ตัวช่วย ====================== */
 const $ = s => document.querySelector(s);
@@ -458,7 +527,7 @@ function render() {
   pendingRender = false;
   renderTabs();
   const v = $('#view');
-  v.innerHTML = tab === 'home' ? homeHTML() : tab === 'water' ? waterHTML() : tab === 'wallet' ? walletHTML() : tab === 'port' ? portHTML() : histHTML();
+  v.innerHTML = tab === 'home' ? homeHTML() : tab === 'water' ? waterHTML() : tab === 'wallet' ? walletHTML() : tab === 'port' ? portHTML() : tab === 'lend' ? lendHTML() : histHTML();
   bindView();
   if (tab === 'home') animateHome();
 }
@@ -527,6 +596,13 @@ function homeHTML() {
       ${eta ? `<div class="hint">${eta}</div>` : ''}</div></div>
     <div class="milestones">${[0.25, 0.5, 0.75, 1].map(x => `<span class="${gp >= x ? 'on' : ''}">${gp >= x ? '✓ ' : ''}${kfmt(g.target * x)}</span>`).join('')}</div>`;
   { const wm = db.months[now], wf = wm ? flowOf(wm) : null; if (wf && (wm.done || wm.w?.length)) h += `<button class="card portval" data-act="go-wallet" style="width:100%;margin-top:12px;text-align:left;cursor:pointer;font:inherit"><span style="font-size:30px">👛</span><span class="grow"><span class="meta" style="display:block">เงินใช้จ่าย${ymLabel(now)} ${wm.close ? '(ปิดเดือนแล้ว)' : 'เหลือใช้ได้'}</span><b class="num ${wf.left < 0 ? 'neg' : ''}" style="font-size:30px">${money(wm.close ? wf.left + wx(wm).closeT : wf.left)} บาท</b></span><span class="meta">ใช้ไป ${money(wf.spend)} ›</span></button>`; }
+  { const L = loanStats(), due = L.open.filter(x => x.due && dayDiff(x.due) <= 1);
+    if (due.length) h += `<div class="banner" style="margin-top:12px;margin-bottom:0"><span style="font-size:30px">🤝</span><div class="t"><b>ให้ยืมถึงกำหนดคืน ${due.length} รายการ</b><div class="hint">${due.slice(0, 3).map(x => esc(x.name)).join(' · ')}</div></div><button class="btn primary" data-act="go-lend">ดู</button></div>`;
+    h += `<div class="tiles">
+      <button class="tile" style="--c:var(--inv)" data-act="go-port" data-p="inv"><span class="tn"><i>📈</i>ลงทุน</span><span class="tv num">${money(T.port)}</span><span class="ts">${live(set.assets).length} พอร์ต ›</span></button>
+      <button class="tile" style="--c:var(--sav)" data-act="go-port" data-p="sav"><span class="tn"><i>🐷</i>เงินเก็บ</span><span class="tv num">${money(T.sav)}</span><span class="ts">${live(set.savings).length} บัญชี ›</span></button>
+      <button class="tile" style="--c:var(--debt)" data-act="go-port" data-p="debt"><span class="tn"><i>🪨</i>หนี้สิน</span><span class="tv num">${money(T.debt)}</span><span class="ts">${live(set.debts).length} รายการ ›</span></button>
+      <button class="tile" style="--c:var(--exp)" data-act="go-lend"><span class="tn"><i>🤝</i>ให้ยืม</span><span class="tv num">${money(L.rest)}</span><span class="ts">รอรับคืน ${L.open.length} รายการ ›</span></button></div>`; }
   // หนี้: ก้อนหนี้หดลง
   const ds = live(set.debts);
   if (ds.length) {
@@ -561,6 +637,7 @@ function homeHTML() {
     <div class="nwrow"><span>🐷 เงินเก็บ</span><b class="num">${money(T.sav)}</b></div>
     <div class="nwrow"><span>🪨 หนี้คงเหลือ</span><b class="num" style="color:var(--debt)">−${money(T.debt)}</b></div>
     <div class="nwrow tot"><span>สุทธิ</span><b class="num">${money(T.net)}</b></div>
+    ${loanStats().rest > 0 ? `<div class="nwrow" style="border-bottom:0"><span class="hint">🤝 เงินให้ยืมรอรับคืน (ยังไม่นับรวมในสุทธิ)</span><b class="num hint">${money(loanStats().rest)}</b></div>` : ''}
     <div class="hint num" style="text-align:right">${signed(dNet)} บาท ในเดือน${ymLabel(ref)}</div></div>`;
   return h;
 }
@@ -590,6 +667,61 @@ function goalEta(net, target) {
   if (rate <= 0) return '';
   const n = Math.ceil((target - net) / rate);
   return n > 600 ? '' : `ถ้าโตแบบ 6 เดือนที่ผ่านมา (เดือนละ ~${money(rate)}) จะถึงประมาณ ${ymLabel(ymAdd(now, n))}`;
+}
+
+/* ---------- เงินให้ยืม (คนอื่นยืมเงินเรา) ----------
+   ตั้งค่า loans: [{ id, name, amt, d, due, note, pays:[{ id, d, a }] }] · ยังไม่นับรวมในทรัพย์สินสุทธิ */
+let lendShowPaid = false;
+const loanPaid = x => (x.pays || []).reduce((t, p) => t + (+p.a || 0), 0);
+const loanRest = x => r2((+x.amt || 0) - loanPaid(x));
+const dayDiff = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 864e5);
+const dFull = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${TH_MONTHS[m - 1]} ${String(y + 543).slice(2)}`; };
+function loanStats() { const all = S().loans || [], open = all.filter(x => loanRest(x) > 0).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), paid = all.filter(x => loanRest(x) <= 0); return { all, open, paid, rest: open.reduce((t, x) => t + loanRest(x), 0), lent: all.reduce((t, x) => t + (+x.amt || 0), 0) }; }
+function duePill(x) { if (!x.due) return ''; const n = dayDiff(x.due); return n < 0 ? `<span class="pill late">เลยกำหนด ${-n} วัน</span>` : n === 0 ? '<span class="pill today">วันนี้</span>' : n === 1 ? '<span class="pill tmr">พรุ่งนี้</span>' : n <= 7 ? `<span class="pill soon">อีก ${n} วัน</span>` : ''; }
+function loanCard(x) { const rest = loanRest(x), paid = loanPaid(x), done = rest <= 0;
+  return `<button class="card loan ${done ? 'paid' : ''}" data-loan="${x.id}"><div class="lh"><span>🤝</span><span class="grow">${esc(x.name)}</span>${done ? '<span class="pill ok">คืนครบแล้ว</span>' : ''}<span class="meta">›</span></div>
+    <div class="lg"><span>ให้ยืม<b class="num">${mny(x.amt)}</b></span><span>${done ? 'รับคืนแล้ว' : 'เหลืออีก'}<b class="num" style="color:${done ? 'var(--inc-t)' : '#b7791a'}">${mny(done ? paid : rest)}</b></span></div>
+    ${done ? '' : `<div class="paybar"><span style="width:${Math.min(100, paid / (+x.amt || 1) * 100)}%"></span></div>`}
+    <div class="lg"><span>${x.due ? `นัดคืน ${dFull(x.due)}` : 'ยังไม่ได้นัดวันคืน'} ${done ? '' : duePill(x)}</span>${x.d ? `<span>ยืมเมื่อ ${dFull(x.d)}</span>` : ''}</div>
+    ${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</button>`; }
+function lendHTML() {
+  const L = loanStats();
+  let h = `<div class="card lsum"><span style="font-size:46px">🤝</span><div class="grow"><div class="meta">รอรับคืนทั้งหมด · ${L.open.length} รายการ</div><div class="lv num">${mny(L.rest)} <span style="font-size:22px">บาท</span></div></div></div>
+    <button class="bigbtn" data-act="loan-add" style="width:100%;margin-top:12px">+ บันทึกเงินให้ยืม</button>`;
+  if (!L.all.length) return h + `<div class="empty" style="margin-top:12px">ยังไม่มีรายการ<br>เมื่อมีคนยืมเงิน กดปุ่มด้านบนเพื่อบันทึกชื่อ ยอดเงิน และวันนัดคืน</div>`;
+  h += L.open.map(loanCard).join('') || `<div class="empty" style="margin-top:12px">ทุกคนคืนเงินครบแล้ว 🎉</div>`;
+  if (L.paid.length) h += `<button class="card loan" data-act="lend-paid" style="font-weight:700"><span class="row"><span class="grow">คืนครบแล้ว (${L.paid.length})</span><span class="meta">${lendShowPaid ? '▾' : '›'}</span></span></button>` + (lendShowPaid ? L.paid.map(loanCard).join('') : '');
+  return h;
+}
+const putLoans = fn => { const l = structuredClone(S().loans || []); putSet({ loans: fn(l) || l }); };
+function loanEdit(id) {
+  const x = id ? structuredClone((S().loans || []).find(i => i.id === id)) : { id: uid(), name: '', amt: '', d: todayISO(), due: '', note: '', pays: [] };
+  openSheet(`<div class="row"><h3 class="grow">${id ? 'แก้ไข' : 'บันทึก'}เงินให้ยืม</h3><button class="btn ghost" data-close>ปิด</button></div>
+    <label class="f">ชื่อผู้ยืม<input id="lName" value="${esc(x.name)}" placeholder="เช่น มานะ"></label>
+    <label class="f">ยอดที่ให้ยืม (บาท)<input id="lAmt" inputmode="decimal" value="${esc(x.amt)}"></label>
+    <div class="row"><label class="f grow">วันที่ให้ยืม<input id="lD" type="date" value="${esc(x.d || '')}"></label><label class="f grow">นัดคืน (ไม่ใส่ก็ได้)<input id="lDue" type="date" value="${esc(x.due || '')}"></label></div>
+    <label class="f">บันทึกช่วยจำ (ไม่ใส่ก็ได้)<input id="lNote" value="${esc(x.note || '')}" placeholder="เช่น แบ่งคืน 3 งวด"></label>
+    <button class="btn primary" id="lOk">บันทึก</button>`);
+  $('#lOk').onclick = () => { const name = $('#lName').value.trim(), amt = numOrNull($('#lAmt').value.replace(/,/g, ''));
+    if (!name) return $('#lName').focus(); if (!(amt > 0)) return $('#lAmt').focus();
+    Object.assign(x, { name, amt, d: $('#lD').value, due: $('#lDue').value, note: $('#lNote').value.trim() });
+    putLoans(l => id ? l.map(i => i.id === id ? x : i) : [...l, x]); toast('บันทึกแล้ว ✓'); id ? loanSheet(id) : closeSheet(); };
+}
+function loanSheet(id) {
+  const x = (S().loans || []).find(i => i.id === id); if (!x) return closeSheet();
+  const rest = loanRest(x), pays = [...(x.pays || [])].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  openSheet(`<div class="row"><h3 class="grow">🤝 ${esc(x.name)}</h3><button class="btn ghost" data-close>ปิด</button></div>
+    <div class="g3 wsum" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center"><div><span>ให้ยืม</span><b class="num">${mny(x.amt)}</b></div><div><span>รับคืนแล้ว</span><b class="num pos">${mny(loanPaid(x))}</b></div><div><span>เหลืออีก</span><b class="num" style="color:#b7791a">${mny(Math.max(0, rest))}</b></div></div>
+    <div class="hint">${x.due ? `นัดคืน ${dFull(x.due)}` : 'ยังไม่ได้นัดวันคืน'} ${rest > 0 ? duePill(x) : '<span class="pill ok">คืนครบแล้ว</span>'}${x.note ? ` · ${esc(x.note)}` : ''}</div>
+    ${rest > 0 ? `<div class="card" style="box-shadow:none"><b>รับเงินคืน</b><div class="row" style="margin-top:4px"><label class="f grow">ยอดที่คืน (บาท)<input id="pA" inputmode="decimal" value="${rest}"></label><label class="f grow">วันที่<input id="pD" type="date" value="${todayISO()}"></label></div><button class="btn primary" id="pOk" style="width:100%;margin-top:8px">บันทึกการรับคืน</button></div>` : ''}
+    <div><b>ประวัติการคืน</b>${pays.length ? pays.map(p => `<div class="payrow"><span class="meta" style="width:86px">${p.d ? dFull(p.d) : ''}</span><span class="grow"></span><b class="num pos">+${mny(p.a)}</b><button class="x" data-pdel="${p.id}" aria-label="ลบ">✕</button></div>`).join('') : '<div class="hint">ยังไม่มีการคืน</div>'}</div>
+    <div class="row"><button class="btn" id="lEdit">แก้ไขรายการ</button><button class="btn danger" id="lDel">ลบ</button></div>`);
+  if ($('#pOk')) $('#pOk').onclick = () => { const a = numOrNull($('#pA').value.replace(/,/g, '')); if (!(a > 0)) return $('#pA').focus();
+    if (a > rest && !confirm(`ยอดที่คืน (${mny(a)}) มากกว่ายอดคงเหลือ (${mny(rest)}) บันทึกต่อหรือไม่?`)) return;
+    const d = $('#pD').value || todayISO(); putLoans(l => { const y = l.find(i => i.id === id); (y.pays ||= []).push({ id: uid(), d, a }); }); toast(a >= rest ? 'คืนครบแล้ว 🎉' : 'บันทึกการรับคืนแล้ว ✓'); loanSheet(id); };
+  $('#sheet').querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { if (!confirm('ลบรายการรับคืนนี้?')) return; putLoans(l => { const y = l.find(i => i.id === id); y.pays = (y.pays || []).filter(p => p.id !== b.dataset.pdel); }); loanSheet(id); });
+  $('#lEdit').onclick = () => loanEdit(id);
+  $('#lDel').onclick = () => { if (!confirm(`ลบรายการเงินให้ยืมของ "${x.name}" พร้อมประวัติการคืนทั้งหมด?`)) return; putLoans(l => l.filter(i => i.id !== id)); closeSheet(); };
 }
 
 /* ---------- รดน้ำ ---------- */
@@ -1095,6 +1227,7 @@ function bindView() {
   v.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => showAsset(b.dataset.asset));
   v.querySelectorAll('[data-slipv]').forEach(b => b.onclick = () => viewSlip(b.dataset.slipv));
   v.querySelectorAll('[data-extra]').forEach(i => i.onchange = () => { debtExtra[i.dataset.extra] = i.value; render(); });
+  v.querySelectorAll('[data-loan]').forEach(b => b.onclick = () => loanSheet(b.dataset.loan));
   v.querySelectorAll('[data-wm]').forEach(b => b.onclick = () => { walletM = ymAdd(walletM, +b.dataset.wm); render(); });
   v.querySelectorAll('[data-w]').forEach(b => b.onclick = () => walletPad(null, b.dataset.w));
   v.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { if (confirm('ลบรายการนี้?')) walletDel(b.dataset.wdel); });
@@ -1110,6 +1243,10 @@ function bindView() {
 const ACT = {
   'go-water': () => { draft = makeDraft(suggestMonth()); go('water'); },
   'go-wallet': () => { walletM = thisYm(); go('wallet'); },
+  'go-port': b => { portTab = b.dataset.p || 'inv'; go('port'); },
+  'go-lend': () => go('lend'),
+  'loan-add': () => loanEdit(),
+  'lend-paid': () => { lendShowPaid = !lendShowPaid; render(); },
   'water-m': b => { draft = makeDraft(b.dataset.m); go('water'); },
   'water-add': () => waterPad(),
   'port-val': () => portValSheet(),
@@ -1557,6 +1694,9 @@ function showSync() {
 /* ====================== เริ่มต้น ====================== */
 window.addEventListener('error', e => toast('เกิดข้อผิดพลาด: ' + (e.message || '')));
 $('#btnSettings').onclick = showSettings;
+{ const eye = $('#btnEye'), EYE = { 0: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', 1: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.300-1M9.900 9.900a3 3 0 004.200 4.200"/></svg>' };
+  const drawEye = () => { const h = localStorage.getItem('plook-hide') === '1'; document.body.classList.toggle('hide-amt', h); eye.innerHTML = EYE[h ? 1 : 0]; };
+  eye.onclick = () => { localStorage.setItem('plook-hide', localStorage.getItem('plook-hide') === '1' ? '0' : '1'); drawEye(); }; drawEye(); }
 loadFrom(localStorage.getItem('plook-signed-in') ? MIRROR_KEY : LOCAL_KEY);
 if (!localStorage.getItem('plook-signed-in')) migrateCats();
 render(); showSync();
