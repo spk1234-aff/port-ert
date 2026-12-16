@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-16b">
+<meta name="app-ver" content="2026-12-16c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -483,7 +483,7 @@ function suggestMonth() { const p = ymAdd(thisYm(), -1), m = db.months[p]?.done 
 
 /* ====================== กราฟ (SVG) ====================== */
 function lineChart(series, labels, opts = {}) {
-  const W = 640, H = opts.h || 220, L = 52, R = 30, T = 14, B = 30;
+  const W = 640, H = opts.h || 232, L = 52, R = 30, T = 14, B = 44;
   const all = series.flatMap(s => s.v.filter(x => x != null));
   if (!all.length) return '<div class="hint">ยังไม่มีข้อมูลพอวาดกราฟ</div>';
   let lo = Math.min(0, ...all), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
@@ -491,7 +491,7 @@ function lineChart(series, labels, opts = {}) {
   let g = '';
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ece6"/><text x="${L - 6}" y="${y(v) + 5}" text-anchor="end" font-size="16" fill="#7c8c83">${kfmt(v)}</text>`; }
   const step = Math.ceil(n / 8);
-  labels.forEach((lb, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="16" fill="#7c8c83">${lb}</text>`; });
+  labels.forEach((lb, i) => { if ((i % step === 0 && (n - 1 - i >= step * 0.7 || i === n - 1)) || i === n - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="16" fill="#7c8c83">${lb}</text>`; });
   series.forEach(s => {
     const pts = s.v.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
     if (!pts.length) return;
