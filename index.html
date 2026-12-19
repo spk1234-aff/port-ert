@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-16c">
+<meta name="app-ver" content="2026-12-19a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,8 +276,20 @@ nav.tabs button.on .ti{background:none;box-shadow:none}
 .loan .lg b{color:var(--text);font-size:24px;margin-left:4px}
 .loan.paid{opacity:.7}
 .payrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+/* วางแผน */
+.pl{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #e6efe9}.step>h3+.pl,.psub+.pl,.sheet .pl:first-child{border-top:0}
+.pl .pn{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}.pl .pe{width:32px;flex:none;text-align:center;font-size:22px}
+.pl .in.num{width:118px;min-height:44px}.pl .in.name{min-height:44px}.pl .sugg{min-height:28px}
+.poff .pn{opacity:.55}.poff .in{opacity:.55}
+.pck{width:26px;height:26px;margin:3px;flex:none;accent-color:var(--g)}
+.psub{font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid #e6efe9}.psub .meta{font-weight:400}
+.pbud .wbar{margin:2px 0 8px;height:10px}
+/* ให้หัวแอปและแถบสรุปติดจอขณะเลื่อน */
+html,body{overflow-x:clip}
+@media (max-width:389px){.sumbar{gap:8px;padding:8px 10px}.sumbar .btn{font-size:19px;padding:6px 10px}}
+@media (max-width:420px){nav.tabs{padding-left:3px;padding-right:3px;gap:0}nav.tabs button{font-size:15px;flex:1 1 auto;padding-left:2px;padding-right:2px}nav.tabs .ti svg{width:30px;height:30px}}
 /* ซ่อนยอดเงิน */
-body.hide-amt .num:not(input){filter:blur(.42em);user-select:none}
+body.hide-amt .num:not(input),body.hide-amt .pl .in.num:not(:focus),body.hide-amt [data-psug],body.hide-amt .pl .meta{filter:blur(.42em);user-select:none}
 @media (max-width:520px){header{gap:6px;padding-left:10px;padding-right:10px}header img{width:36px;height:36px}.iconbtn{width:38px;height:38px;font-size:20px}.gtext .v{font-size:48px}.wbig{font-size:48px}.lsum .lv{font-size:42px}.plantbox{width:150px}}
 </style>
 </head>
@@ -353,7 +365,8 @@ const TAB_SVG = {
   hist: '<svg viewBox="0 0 200 200"><rect x="30" y="44" width="140" height="126" rx="20" fill="#fff" stroke="#3a2a78" stroke-width="10"/><path d="M30 64 a20 20 0 0 1 20 -20 h100 a20 20 0 0 1 20 20 v20 h-140z" fill="#ffb84d"/><rect x="58" y="28" width="12" height="32" rx="6" fill="#3a2a78"/><rect x="130" y="28" width="12" height="32" rx="6" fill="#3a2a78"/><g stroke="#3a2a78" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M86 102h22a10 10 0 010 20H86M86 122h25a11 11 0 010 22H86V102"/><path d="M100 94v58"/></g></svg>',
 };
 TAB_SVG.lend = '<svg viewBox="0 0 200 200"><circle cx="84" cy="88" r="46" fill="#e7b23a"/><circle cx="84" cy="88" r="31" fill="#f6d67c"/><path d="M84 70v36M72 80h17a8 8 0 010 16H72" stroke="#a9760c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 150c22-16 46-18 68-8l30 6c12 2 12 18-2 18H92" stroke="#1f8a5b" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 152l34-16c12-5 20 9 9 16l-42 24c-10 5-20 6-32 4l-40-8" stroke="#2fae74" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const TABS = [['home', 'ภาพรวม'], ['water', 'รดน้ำ'], ['wallet', 'ใช้จ่าย'], ['port', 'พอร์ต'], ['lend', 'ให้ยืม'], ['hist', 'ย้อนหลัง']];
+TAB_SVG.plan = '<svg viewBox="0 0 200 200"><rect x="40" y="38" width="120" height="136" rx="20" fill="#fff" stroke="#1f8a5b" stroke-width="10"/><rect x="72" y="24" width="56" height="30" rx="12" fill="#e7b23a"/><path d="M62 84l9 9 16-18M62 126l9 9 16-18" stroke="#2fae74" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 88h34M104 130h34" stroke="#2f6fd0" stroke-width="10" stroke-linecap="round"/></svg>';
+const TABS = [['home', 'ภาพรวม'], ['plan', 'วางแผน'], ['water', 'รดน้ำ'], ['wallet', 'ใช้จ่าย'], ['port', 'พอร์ต'], ['lend', 'ให้ยืม'], ['hist', 'ย้อนหลัง']];
 
 /* ====================== ตัวช่วย ====================== */
 const $ = s => document.querySelector(s);
@@ -523,10 +536,11 @@ let pendingRender = false;
 function render() {
   // ระหว่างพิมพ์ในหน้า รดน้ำ ไม่วาดใหม่ (ข้อมูลที่พิมพ์อยู่จะได้ไม่หาย)
   const ae = document.activeElement;
-  if (tab === 'water' && ae && ae.closest && ae.closest('#view') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) { pendingRender = true; return; }
+  if ((tab === 'water' || tab === 'plan') && ae && ae.closest && ae.closest('#view') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox') { pendingRender = true; return; }
   pendingRender = false;
   renderTabs();
   const v = $('#view');
+  if (tab === 'plan') { const h = planHTML(); if (h === planLast && $('#planRoot')) return; planLast = h; v.innerHTML = h; bindView(); return; }
   v.innerHTML = tab === 'home' ? homeHTML() : tab === 'water' ? waterHTML() : tab === 'wallet' ? walletHTML() : tab === 'port' ? portHTML() : tab === 'lend' ? lendHTML() : histHTML();
   bindView();
   if (tab === 'home') animateHome();
@@ -737,7 +751,7 @@ function makeDraft(m) {
   d.inc.salary = sv(cur?.inc?.salary);
   // เงินสอนพิเศษ: เข้าได้หลายครั้งต่อเดือน (หลายคน) เก็บเป็นรายการ
   d.tutor = cur?.tutor ? cur.tutor.map(t => ({ n: t.n, dt: t.d || '', a: sv(t.a), iv: t.iv || null, slip: t.slip || null, sf: t.sf || null })) : (+cur?.inc?.tutor ? [{ n: 'สอนพิเศษ', dt: '', a: sv(cur.inc.tutor), iv: null }] : []);
-  d.other = (cur?.other || []).map(o => ({ n: o.n, a: sv(o.a), slip: o.slip || null, sf: o.sf || null }));
+  d.other = (cur?.other || []).map(o => ({ n: o.n, a: sv(o.a), slip: o.slip || null, sf: o.sf || null, ...(o.pl ? { pl: o.pl } : {}) }));
   d.slips = cur?.slips ? structuredClone(cur.slips) : [];
   live(set.assets).forEach(a => { const c = cur?.inv?.[a.id]; d.inv[a.id] = { amt: sv(c?.amt), val: sv(c?.val) }; });
   live(set.savings).forEach(s => { const c = cur?.sav?.[s.id]; d.sav[s.id] = { dep: sv(c?.dep), wd: sv(c?.wd), int: sv(c?.int) }; });
@@ -979,6 +993,196 @@ function portValSheet() {
   $('#pvOk').onclick = () => { $('#sheet').querySelectorAll('[data-pv]').forEach(i => { (d.inv[i.dataset.pv] ||= { amt: '', val: '' }).val = i.value.replace(/,/g, '').trim(); }); closeSheet(); commitOrRender(); };
 }
 
+/* ---------- วางแผน (แผนการเงินรายเดือน) ----------
+   เก็บใน plook_settings: plans: { 'YYYY-MM': { v:{slot:ยอด}, tut:{key:{a,off}}, other:[{id,n,a}], sentAt } }
+   slot: salary | exp:id | day:id | inv:id | sav:id:dep | debt:id · แผนแยกจากข้อมูลจริง จนกว่าจะกดส่ง */
+let planM = null, planLast = '', planUndo = null;
+const planOf = m => S().plans?.[m] || null;
+const planBlank = () => ({ v: {}, tut: {}, other: [] });
+const pNum = s => { const t = String(s ?? '').replace(/[,\s]/g, ''); return t === '' || isNaN(+t) || +t < 0 ? null : r2(t); };
+const pFmt = v => v == null || v === '' ? '' : mny(v);
+function planDefaultM() { const n = thisYm(); return db.months[n]?.done || +todayISO().slice(8) >= 25 ? ymAdd(n, 1) : n; }
+// แก้แผนโดยไม่วาดหน้าใหม่ขณะพิมพ์ (quiet) ช่องที่กำลังพิมพ์จึงไม่หลุด
+function planEdit(m, fn, quiet) {
+  const plans = structuredClone(S().plans || {}), p = { ...planBlank(), ...(plans[m] || {}) }; fn(p); plans[m] = p;
+  if (!quiet) return putSet({ plans });
+  db.set = { ...db.set, plans }; planLast = planHTML(); saveSnapshot();
+  if (cloud) cloud.fs.setDoc(cloud.fs.doc(cloud.fsdb, 'users', cloud.uid, 'meta', SET_DOC), JSON.parse(JSON.stringify(db.set))).catch(e => toast('ซิงก์ไม่สำเร็จ: ' + e.code));
+}
+// นักเรียนและคาบจากแอปสอนพิเศษ: โหลดเมื่อเปิดหน้านี้ครั้งแรกเท่านั้น
+let planExtOn = false;
+function planLoadExt() {
+  if (planExtOn || !cloud || !S().link?.tutor) return; planExtOn = true;
+  const { fs, fsdb, uid: u } = cloud, sub = (ref, k, f) => fs.onSnapshot(ref, snap => { ext[k] = f(snap); if (tab === 'plan') render(); }, () => {});
+  const all = snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); return o; };
+  sub(fs.collection(fsdb, 'users', u, 'students'), 'students', all);
+  sub(fs.collection(fsdb, 'users', u, 'sessions'), 'sessions', all);
+  sub(fs.doc(fsdb, 'users', u, 'meta', 'settings'), 'tset', s => s.exists() ? s.data() : {});
+}
+// รายได้สอนพิเศษที่คาดของเดือน m: รับแล้ว / ออกใบแจ้งแล้วรอรับ / รอบที่คาดว่าจะครบในเดือนนั้น
+function planTutor(m) {
+  if (!S().link?.tutor || !ext.invoices) return [];
+  const out = [], now = thisYm(), invs = Object.entries(ext.invoices);
+  linksFor(m).tutor.list.forEach(t => out.push({ key: 'iv:' + t.iv, n: t.n, a: +t.a, st: 'paid', sid: ext.invoices[t.iv]?.studentId, sub: 'รับแล้ว ' + dShort(t.dt), t }));
+  if (m < now) return out;
+  if (m === now) invs.forEach(([id, iv]) => { if (iv.status !== 'paid') out.push({ key: 'iv:' + id, n: iv.studentName || 'สอนพิเศษ', a: +iv.amount || 0, st: 'wait', sid: iv.studentId, sub: 'ออกใบแจ้งแล้ว · รอรับเงิน' }); });
+  if (!ext.students || !ext.sessions) return out;
+  const billed = new Set(); invs.forEach(([, iv]) => (iv.sessionIds || []).forEach(i => billed.add(i)));
+  const cnt = {}; Object.entries(ext.sessions).forEach(([id, s]) => { if (!billed.has(s.id || id)) cnt[s.studentId] = (cnt[s.studentId] || 0) + 1; });
+  const isoAdd = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  Object.entries(ext.students).filter(([, s]) => !s.paused).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'th')).forEach(([id, s]) => {
+    const pw = +s.perWeek || 1, n = +s.cycleSize || pw * (+ext.tset?.weeks || 4), got = cnt[id] || 0, ends = [];
+    // วันที่คาดว่าครบรอบ คิดจากคาบที่เหลือ ÷ คาบต่อสัปดาห์
+    for (let k = 0, left = Math.max(0, n - got); k < 60; k++, left += n) { const iso = isoAdd(Math.ceil(left / pw * 7)); if (iso.slice(0, 7) > m) { if (!ends.length) ends.next = iso; break; } if (iso.startsWith(m)) ends.push(iso); }
+    const c = ends.length, prog = m === now ? `${out.some(x => x.sid === id) ? 'รอบใหม่' : 'สอนแล้ว'} ${got}/${n} คาบ · ` : '';
+    out.push({ key: 's:' + id, n: s.name || 'นักเรียน', a: (+s.price || 0) * Math.max(1, c), st: 'est', late: !c, sub: prog + (c ? `คาดว่าครบ ${ends.map(dShort).join(', ')}` : `น่าจะครบ ${ends.next ? dShort(ends.next) : 'เดือนถัดไป'}`) });
+  });
+  return out;
+}
+const planTutRows = (m, p) => planTutor(m).map(t => { const o = p.tut?.[t.key] || {}; return { ...t, on: t.st === 'paid' || (o.off == null ? !t.late : !o.off), amt: t.st === 'paid' || o.a == null ? t.a : o.a }; });
+function planCalc(m, p = planOf(m) || planBlank()) {
+  const f = { inc: carryOf(m), exp: 0, day: 0, inv: 0, sav: 0, debt: 0 }, tut = planTutRows(m, p), set = S();
+  const ok = { exp: new Set(live(set.cats).map(c => c.id)), inv: new Set(live(set.assets).map(x => x.id)), sav: new Set(live(set.savings).map(x => x.id)), debt: new Set(live(set.debts).map(x => x.id)) }; ok.day = ok.exp;
+  f.inc += +p.v.salary || 0; tut.forEach(t => { if (t.on) f.inc += +t.amt || 0; }); (p.other || []).forEach(o => f.inc += +o.a || 0);
+  for (const [k, v] of Object.entries(p.v)) { const [a, id] = k.split(':'); if (ok[a]?.has(id)) f[a] += +v || 0; }
+  for (const k in f) f[k] = r2(f[k]);
+  f.out = r2(f.exp + f.day + f.inv + f.sav + f.debt); f.left = r2(f.inc - f.out); f.wait = r2(tut.filter(t => t.on && t.st !== 'paid').reduce((s, t) => s + (+t.amt || 0), 0));
+  return f;
+}
+// ยอดจริงของเดือนหนึ่ง ตาม slot
+function planReal(m, k) {
+  const md = db.months[m]; if (!md) return 0; const [a, id] = k.split(':');
+  return +(a === 'salary' ? md.inc?.salary : a === 'exp' ? md.exp?.[id] : a === 'day' ? wx(md).cat[id] : a === 'inv' ? md.inv?.[id]?.amt : a === 'sav' ? md.sav?.[id]?.dep : a === 'debt' ? md.debt?.[id] : 0) || 0;
+}
+// เดือนที่ใช้เป็นตัวเลขอ้างอิง: เดือนล่าสุดก่อนหน้าที่มีข้อมูลจริง
+const planRef = m => prevDone(m);
+function planSlots(m) {
+  const set = S(), pm = ymAdd(m, -1), o = {};
+  o.exp = billCats().map(c => ({ k: 'exp:' + c.id, n: c.name, e: c.emoji }));
+  o.day = dayCats().map(c => ({ k: 'day:' + c.id, n: c.name, e: c.emoji }));
+  o.inv = live(set.assets).map(x => ({ k: 'inv:' + x.id, n: x.name, ico: x }));
+  o.sav = live(set.savings).map(x => ({ k: `sav:${x.id}:dep`, n: x.name, ico: x }));
+  o.debt = live(set.debts).map(x => ({ x, b: debtAt(x, pm).bal })).filter(y => y.b > 0).map(({ x, b }) => ({ k: 'debt:' + x.id, n: x.name, ico: x, sub: 'คงเหลือ ' + money(b), def: +x.payment || 0 }));
+  return o;
+}
+const PLAN_G = [['exp', 'บิลรายเดือน', 'exp'], ['day', 'ใช้จ่ายระหว่างเดือน', 'exp'], ['inv', 'ลงทุน', 'inv'], ['sav', 'เงินเก็บ', 'sav'], ['debt', 'ใช้หนี้', 'debt']];
+const planBar = f => { const b = Math.max(f.inc, f.out, 1); return [['exp', 'var(--exp)'], ['day', '#e6bd68'], ['inv', 'var(--inv)'], ['sav', 'var(--sav)'], ['debt', 'var(--debt)']].map(([k, c]) => f[k] > 0 ? `<span style="width:${f[k] / b * 100}%;background:${c}"></span>` : '').join(''); };
+const planNote = f => !f.inc && !f.out ? 'เริ่มจากใส่เงินเข้า แล้วแบ่งไปแต่ละส่วน' : f.left < 0 ? `<span class="neg">แผนเกินเงินเข้า ${mny(-f.left)} บาท ลองลดบางรายการ</span>` : f.left > 0 ? `ยังไม่ได้จัดสรร ${mny(f.left)} บาท` : 'จัดสรรครบพอดี ✓';
+function planRow(r, m, p, ref) {
+  const real = planReal(m, r.k), last = ref ? planReal(ref, r.k) : 0, sug = last || r.def || 0;
+  const meta = [r.sub, real ? (r.k.startsWith('day:') ? 'ใช้จริงแล้ว ' : 'บันทึกจริง ') + mny(real) : ''].filter(Boolean).join(' · ');
+  return `<div class="pl">${r.ico ? icoHTML(r.ico, 1) : `<span class="pe">${esc(r.e || '')}</span>`}<div class="pn"><div>${esc(r.n)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${sug ? `<button class="sugg" data-psug="${esc(r.k)}" data-v="${sug}">${last ? mShort(ref) : 'งวดละ'} ${mny(sug)}</button>` : ''}</div><input class="in num" inputmode="decimal" autocomplete="off" data-pk="${esc(r.k)}" value="${pFmt(p.v[r.k])}" placeholder="0" aria-label="แผน ${esc(r.n)}"></div>`;
+}
+function planHTML() {
+  const m = planM ||= planDefaultM(), raw = planOf(m), p = raw || planBlank(), f = planCalc(m, p), ref = planRef(m), sl = planSlots(m), tut = planTutRows(m, p), carry = carryOf(m);
+  const empty = !Object.keys(p.v).length && !p.other.length;
+  let h = `<div id="planRoot"><div class="monthpick"><button data-plm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-plm="1" aria-label="เดือนถัดไป">›</button></div>
+    <div class="prefill">${p.sentAt ? `✓ ส่งเข้าข้อมูลจริงล่าสุด ${dShort(p.sentAt)}` : 'ฉบับร่าง · ยังไม่กระทบข้อมูลจริง'}</div>`;
+  if (planUndo && planUndo.m === m && db.months[m]?.savedAt === planUndo.at) h += `<div class="banner"><div class="t">ส่งแผนเข้าข้อมูลจริงแล้ว</div><button class="btn sm" data-act="plan-undo">เลิกทำ</button></div>`;
+  h += `<div class="card wcard"><div class="meta">เหลือตามแผน</div><div class="wbig num ${f.left < 0 ? 'neg' : ''}" data-pt="left">${mny(f.left)}</div>
+    <div class="flowbar" data-pt="bar">${planBar(f)}</div>
+    <div class="g3"><div><span>เงินเข้า</span><b class="num" style="color:var(--inc-t)" data-pt="inc">${money(f.inc)}</b></div><div><span>ใช้จ่าย + หนี้</span><b class="num" style="color:var(--exp-t)" data-pt="use">${money(f.exp + f.day + f.debt)}</b></div><div><span>ออม + ลงทุน</span><b class="num" style="color:var(--inv-t)" data-pt="grow">${money(f.inv + f.sav)}</b></div></div>
+    <div class="hint" data-pt="note" style="margin-top:6px">${planNote(f)}</div></div>`;
+  if (empty && ref) h += `<div class="banner" style="margin-top:12px"><div class="t"><b>ตั้งต้นจากยอดจริงเดือน${ymLabel(ref).split(' ')[0]}</b><div class="hint">ใส่ให้ทุกช่อง แล้วค่อยแก้</div></div><button class="btn primary sm" data-act="plan-copy">ใส่ให้</button></div>`;
+  // เงินเข้า
+  h += `<div class="step" style="${tyStyle('inc')};margin-top:12px"><h3><span class="dot" style="background:var(--c)"></span>เงินเข้า<span class="tot num" style="color:var(--ct)" data-pt="g-inc">${money(f.inc)}</span></h3>`;
+  if (carry) h += `<div class="pl"><span class="pe">↪️</span><div class="pn">ยกมาจากเดือนก่อน</div><b class="num">${mny(carry)}</b></div>`;
+  h += planRow({ k: 'salary', n: 'เงินเดือน', e: '💼' }, m, p, ref);
+  if (S().link?.tutor) {
+    h += `<div class="psub">📒 สอนพิเศษ <span class="meta">จากแอปสอนพิเศษ</span></div>`;
+    h += tut.length ? tut.map(t => `<div class="pl ${t.on ? '' : 'poff'}"><input type="checkbox" class="pck" data-ptog="${esc(t.key)}" ${t.on ? 'checked' : ''} ${t.st === 'paid' ? 'disabled' : ''} aria-label="นับ ${esc(t.n)} ในแผน"><div class="pn"><div>${esc(t.n)}</div>${t.sub.split(' · ').map(x => `<div class="meta">${esc(x)}</div>`).join('')}</div>${t.st === 'paid' ? `<b class="num pos">✓ ${mny(t.amt)}</b>` : `<input class="in num" inputmode="decimal" autocomplete="off" data-ptut="${esc(t.key)}" value="${pFmt(t.amt)}" aria-label="ยอดที่คาดจาก ${esc(t.n)}">`}</div>`).join('') : `<div class="hint">${cloud && !ext.students ? 'กำลังโหลดรายชื่อนักเรียน…' : !cloud ? 'ล็อกอินก่อน จึงจะดึงรายชื่อนักเรียนได้' : 'ไม่มีรายการสำหรับเดือนนี้'}</div>`;
+  }
+  if (p.other.length) h += `<div class="psub">รายได้อื่น</div>`;
+  p.other.forEach(o => { h += `<div class="pl"><input class="in name" data-pon="${esc(o.id)}" value="${esc(o.n)}" placeholder="เช่น ค่าตรวจข้อสอบ" aria-label="ชื่อรายได้"><input class="in num" inputmode="decimal" autocomplete="off" data-poa="${esc(o.id)}" value="${pFmt(o.a)}" placeholder="0" aria-label="ยอดรายได้อื่น"><button class="x" data-pod="${esc(o.id)}" aria-label="ลบรายได้นี้">✕</button></div>`; });
+  h += `<button class="addin" data-act="plan-other">+ เพิ่มรายได้อื่น</button></div>`;
+  // ส่วนที่ต้องจ่าย/จัดสรร
+  for (const [g, t, c] of PLAN_G) { if (!sl[g].length) continue;
+    h += `<div class="step" style="${tyStyle(c)}"><h3><span class="dot" style="background:${g === 'day' ? '#e6bd68' : 'var(--c)'}"></span>${t}<span class="tot num" style="color:var(--ct)" data-pt="g-${g}">${money(f[g])}</span></h3>${g === 'day' ? '<div class="hint">ใช้เป็นงบเทียบในหน้า "ใช้จ่าย" ไม่ถูกลงเป็นรายจ่ายล่วงหน้า</div>' : ''}${sl[g].map(r => planRow(r, m, p, ref)).join('')}</div>`; }
+  if (raw) h += `<div class="row" style="justify-content:center;margin:4px 0 16px"><button class="btn danger sm" data-act="plan-clear">ล้างแผนเดือนนี้</button></div>`;
+  h += `<div class="sumbar"><div class="c">เหลือตามแผน<b class="num" data-pt="left2" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${mny(f.left)}</b></div><button class="btn" data-act="plan-send">ส่งเข้าข้อมูลจริง</button></div></div>`;
+  return h;
+}
+// อัปเดตยอดรวมทันทีระหว่างพิมพ์
+function planLive(p) {
+  const f = planCalc(planM, p), put = (k, t) => { const e = $(`[data-pt="${k}"]`); if (e) e.innerHTML = t; return e; };
+  put('left', mny(f.left)).classList.toggle('neg', f.left < 0); put('left2', mny(f.left)).style.color = f.left < 0 ? '#ffb3a8' : '#bff0d2';
+  put('bar', planBar(f)); put('inc', money(f.inc)); put('use', money(f.exp + f.day + f.debt)); put('grow', money(f.inv + f.sav)); put('note', planNote(f));
+  ['inc', 'exp', 'day', 'inv', 'sav', 'debt'].forEach(g => put('g-' + g, money(f[g])));
+}
+function planBind(v) {
+  planLoadExt();
+  v.querySelectorAll('[data-plm]').forEach(b => b.onclick = () => { planM = ymAdd(planM, +b.dataset.plm); render(); });
+  const money_ = (sel, set) => v.querySelectorAll(sel).forEach(i => {
+    i.onfocus = () => { i.value = i.value.replace(/,/g, ''); i.select(); };
+    i.oninput = () => { const p = { ...planBlank(), ...structuredClone(planOf(planM) || {}) }; set(p, i, pNum(i.value)); planLive(p); };
+    i.onblur = () => { const n = pNum(i.value); i.value = pFmt(n); const was = JSON.stringify(planOf(planM)), p = { ...planBlank(), ...structuredClone(planOf(planM) || {}) }; set(p, i, n); if (JSON.stringify(p) !== was) planEdit(planM, q => set(q, i, n), true); };
+    i.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...v.querySelectorAll('.in.num')]; (all[all.indexOf(i) + 1] || i).focus(); if (all.at(-1) === i) i.blur(); };
+  });
+  money_('[data-pk]', (p, i, n) => { if (n == null) delete p.v[i.dataset.pk]; else p.v[i.dataset.pk] = n; });
+  money_('[data-ptut]', (p, i, n) => { const k = i.dataset.ptut, base = planTutor(planM).find(t => t.key === k)?.a, o = { ...(p.tut[k] || {}) }; if (n == null || n === base) delete o.a; else o.a = n; if (Object.keys(o).length) p.tut[k] = o; else delete p.tut[k]; });
+  money_('[data-poa]', (p, i, n) => { const o = p.other.find(x => x.id === i.dataset.poa); if (o) o.a = n ?? ''; });
+  v.querySelectorAll('[data-pon]').forEach(i => i.onchange = () => planEdit(planM, p => { const o = p.other.find(x => x.id === i.dataset.pon); if (o) o.n = i.value.trim(); }, true));
+  v.querySelectorAll('[data-pod]').forEach(b => b.onclick = () => planEdit(planM, p => { p.other = p.other.filter(x => x.id !== b.dataset.pod); }));
+  v.querySelectorAll('[data-ptog]').forEach(c => c.onchange = () => { c.blur(); planEdit(planM, p => { p.tut[c.dataset.ptog] = { ...(p.tut[c.dataset.ptog] || {}), off: !c.checked }; }); });
+  v.querySelectorAll('[data-psug]').forEach(b => b.onclick = () => planEdit(planM, p => { p.v[b.dataset.psug] = +b.dataset.v; }));
+}
+function planCopy() {
+  const m = planM, ref = planRef(m); if (!ref) return; const sl = planSlots(m);
+  planEdit(m, p => [{ k: 'salary' }, ...Object.values(sl).flat()].forEach(r => { const v = planReal(ref, r.k) || r.def || 0; if (v && p.v[r.k] == null) p.v[r.k] = r2(v); }));
+  toast('ใส่ยอดตั้งต้นแล้ว แก้ได้ทุกช่อง');
+}
+// ส่งแผนเข้าข้อมูลจริง: เลือกได้ทีละรายการ รายการที่มียอดจริงต่างจากแผนจะไม่ถูกติ๊กไว้ก่อน
+function planSendSheet() {
+  const m = planM, p = planOf(m) || planBlank(), md = db.months[m], sl = planSlots(m), f = planCalc(m, p);
+  if (md?.close) return openSheet(`<div class="row"><h3 class="grow">เดือนนี้ปิดแล้ว</h3><button class="btn ghost" data-close>ปิด</button></div><div class="hint">${ymLabel(m)} ปิดเดือนไปแล้ว ถ้าจะส่งแผนเข้าไป ให้ยกเลิกการปิดเดือนในหน้า "ใช้จ่าย" ก่อน</div>`);
+  const rows = []; let same = 0;
+  const add = (k, n, a, real) => { if (!(+a > 0)) return; if (r2(real) === r2(a)) { same++; return; } rows.push({ k, n, a: r2(a), real: r2(real) }); };
+  add('salary', '💼 เงินเดือน', p.v.salary, planReal(m, 'salary'));
+  const tut = planTutRows(m, p), have = md?.tutor || [];
+  tut.filter(t => t.st === 'paid').forEach(t => have.some(x => x.iv === t.t.iv) ? same++ : rows.push({ k: t.key, n: '📒 ' + t.n, a: r2(t.amt), real: 0, t: t.t }));
+  (p.other || []).forEach(o => add('other:' + o.id, '➕ ' + (o.n || 'รายได้อื่น'), o.a, md?.other?.find(x => x.pl === o.id)?.a || 0));
+  [['exp', ''], ['inv', 'ลงทุน '], ['sav', 'ฝาก '], ['debt', 'จ่าย ']].forEach(([g, t]) => sl[g].forEach(r => add(r.k, (r.e ? r.e + ' ' : t) + r.n, p.v[r.k], planReal(m, r.k))));
+  openSheet(`<div class="row"><h3 class="grow">ส่งเข้าข้อมูลจริง</h3><button class="btn ghost" data-close>ปิด</button></div>
+    <div class="hint">ลงใน "รดน้ำ" ของ${ymLabel(m)} เลือกเฉพาะรายการที่ต้องการได้</div>
+    ${rows.length ? `<div>${rows.map((r, i) => `<label class="pl"><input type="checkbox" class="pck" data-ps="${i}" ${r.real ? '' : 'checked'}><span class="pn"><span style="display:block">${esc(r.n)}</span>${r.real ? `<span class="meta" style="color:var(--debt-t)">มียอดจริงแล้ว ${mny(r.real)} · ติ๊กเพื่อแทนที่</span>` : ''}</span><b class="num">${mny(r.a)}</b></label>`).join('')}</div>` : '<div class="empty">ไม่มีรายการใหม่ที่ต้องส่ง</div>'}
+    ${same ? `<div class="hint">ตรงกับข้อมูลจริงแล้ว ${same} รายการ</div>` : ''}
+    ${f.wait ? `<div class="warn" style="background:#fff3d6;color:#704b05">สอนพิเศษที่ยังไม่ได้รับเงิน ${mny(f.wait)} บาท จะไม่ส่งตอนนี้ เมื่อกดรับเงินในแอปสอนพิเศษแล้ว แอปจะแจ้งให้เพิ่มเอง จึงไม่นับซ้ำ</div>` : ''}
+    ${f.day ? `<div class="hint">งบใช้จ่ายระหว่างเดือน ${mny(f.day)} บาท จะไปแสดงเทียบในหน้า "ใช้จ่าย"</div>` : ''}
+    <button class="bigbtn" id="psOk"></button>`);
+  const sh = $('#sheet'), picked = () => [...sh.querySelectorAll('[data-ps]:checked')].map(c => rows[+c.dataset.ps]);
+  const upd = () => { const n = picked().length; $('#psOk').disabled = !n; $('#psOk').textContent = n ? `ส่ง ${n} รายการ` : 'ยังไม่ได้เลือกรายการ'; };
+  sh.querySelectorAll('[data-ps]').forEach(c => c.onchange = upd); upd();
+  $('#psOk').onclick = () => { const l = picked(); closeSheet(); planSend(m, l); };
+}
+function planSend(m, list) {
+  const before = db.months[m] ? structuredClone(db.months[m]) : null, md = structuredClone(before || blankMonth(m)), p = planOf(m), at = Date.now();
+  for (const s of ['inc', 'exp', 'inv', 'sav', 'debt']) md[s] ||= {}; md.tutor ||= []; md.other ||= [];
+  for (const r of list) { const [a, id] = r.k.split(':');
+    if (a === 'salary') md.inc.salary = r.a;
+    else if (a === 'iv') md.tutor.push({ n: r.t.n, d: r.t.dt, a: r.a, iv: r.t.iv, slip: null, sf: r.t.sf });
+    else if (a === 'other') { const o = { n: p.other.find(x => x.id === id)?.n || 'รายได้อื่น', a: r.a }, i = md.other.findIndex(x => x.pl === id); if (i >= 0) Object.assign(md.other[i], o); else md.other.push({ ...o, slip: null, sf: null, pl: id }); }
+    else if (a === 'exp' || a === 'debt') md[a][id] = r.a;
+    else if (a === 'inv') md.inv[id] = { val: null, ...(md.inv[id] || {}), amt: r.a };
+    else if (a === 'sav') md.sav[id] = { wd: 0, int: 0, ...(md.sav[id] || {}), dep: r.a }; }
+  if (md.tutor.length) md.inc.tutor = r2(md.tutor.reduce((t, o) => t + (+o.a || 0), 0));
+  md.done = true; md.savedAt = at; planUndo = { m, at, before };
+  if (draft?.m === m) draft = null;
+  planEdit(m, q => { q.sentAt = todayISO(); }, true); putMonth(md); toast(`ส่ง ${list.length} รายการแล้ว 🌱`); window.scrollTo(0, 0);
+}
+function planUndoSend() {
+  const u = planUndo; if (!u || db.months[u.m]?.savedAt !== u.at) return; planUndo = null; if (draft?.m === u.m) draft = null;
+  planEdit(u.m, p => { delete p.sentAt; }, true); if (u.before) putMonth(u.before); else delMonth(u.m); toast('เลิกทำแล้ว ข้อมูลจริงกลับเป็นเหมือนเดิม');
+}
+function planClearSheet() {
+  openSheet(`<h3>ล้างแผน${ymLabel(planM)}?</h3><div class="hint">ล้างเฉพาะแผน ข้อมูลจริงที่ส่งไปแล้วไม่หาย</div><div class="row"><button class="btn" data-close>ไม่ล้าง</button><button class="btn danger" id="pcOk">ล้างแผน</button></div>`);
+  $('#pcOk').onclick = () => { const plans = { ...(S().plans || {}) }; delete plans[planM]; closeSheet(); putSet({ plans }); };
+}
+// หน้าใช้จ่าย: งบตามแผนเทียบกับที่ใช้จริง
+function planBudgetHTML(m, X) {
+  const p = planOf(m); if (!p) return ''; const l = dayCats().map(c => ({ c, b: +p.v['day:' + c.id] || 0, u: X.cat[c.id] || 0 })).filter(x => x.b > 0); if (!l.length) return '';
+  return `<div class="step" style="margin-top:12px"><h3>งบตามแผน<span class="tot num meta">${money(l.reduce((t, x) => t + x.u, 0))} / ${money(l.reduce((t, x) => t + x.b, 0))}</span></h3>${l.map(({ c, b, u }) => `<div class="pbud"><div class="row"><span class="grow">${esc(c.emoji)} ${esc(c.name)}</span><span class="num ${u > b ? 'neg' : 'meta'}">${u > b ? 'เกิน ' + mny(u - b) : 'เหลือ ' + mny(b - u)}</span></div><div class="wbar"><span style="width:${Math.min(100, u / b * 100)}%;background:${u > b ? 'var(--red)' : u / b > .85 ? 'var(--debt)' : 'var(--leaf)'}"></span></div></div>`).join('')}</div>`;
+}
+
 /* ---------- ใช้จ่าย (กระป๋องรายเดือน) ---------- */
 let walletM = thisYm();
 const blankMonth = m => ({ m, inc: {}, tutor: [], other: [], inv: {}, sav: {}, debt: {}, exp: {}, note: '', done: false });
@@ -1004,6 +1208,7 @@ function walletHTML() {
       <div class="nwrow"><span>↪️ ยกไป${ymLabel(ymAdd(m, 1))}</span><b class="num ${c.carry < 0 ? 'neg' : ''}">${mny(c.carry)}</b></div>
       <button class="btn sm" data-act="w-unclose" style="margin-top:6px">ยกเลิกการปิดเดือน (เพื่อแก้รายการ)</button></div>`; }
   else h += `<div class="g2"><button class="bigbtn" data-act="w-spend">− จ่าย</button><button class="bigbtn alt" data-act="w-top">+ เติมเงิน · หนี้</button></div>`;
+  h += planBudgetHTML(m, X);
   // ยอดตามหมวด
   const cats = Object.entries(X.cat).sort((a, b) => b[1] - a[1]);
   if (cats.length) h += `<div class="chips" style="margin:10px 0 0">${cats.map(([id, v]) => `<span class="chip" style="cursor:default">${esc(catName(id))} <b class="num">${money(v)}</b></span>`).join('')}</div>`;
@@ -1066,7 +1271,7 @@ function commitDraft() {
   if (n(d.inc.salary) != null) out.inc.salary = r2(d.inc.salary);
   out.tutor = d.tutor.filter(o => n(o.a)).map(o => ({ n: o.n.trim() || 'สอนพิเศษ', d: o.dt || '', a: r2(o.a), iv: o.iv || null, slip: o.slip || null, sf: o.sf || null }));
   if (out.tutor.length) out.inc.tutor = r2(out.tutor.reduce((t, o) => t + o.a, 0));
-  out.other = d.other.filter(o => n(o.a)).map(o => ({ n: o.n.trim() || 'เงินอื่น ๆ', a: r2(o.a), slip: o.slip || null, sf: o.sf || null }));
+  out.other = d.other.filter(o => n(o.a)).map(o => ({ n: o.n.trim() || 'เงินอื่น ๆ', a: r2(o.a), slip: o.slip || null, sf: o.sf || null, ...(o.pl ? { pl: o.pl } : {}) }));
   out.slips = d.slips;
   for (const [id, r] of Object.entries(d.inv)) { const amt = n(r.amt), val = n(r.val); if (amt != null || val != null) out.inv[id] = { amt: r2(amt), val: val == null ? null : r2(val) }; }
   for (const [id, r] of Object.entries(d.sav)) { const o = { dep: r2(r.dep), wd: r2(r.wd), int: r2(r.int) }; if (o.dep || o.wd || o.int) out.sav[id] = o; }
@@ -1231,6 +1436,7 @@ function bindView() {
   v.querySelectorAll('[data-wm]').forEach(b => b.onclick = () => { walletM = ymAdd(walletM, +b.dataset.wm); render(); });
   v.querySelectorAll('[data-w]').forEach(b => b.onclick = () => walletPad(null, b.dataset.w));
   v.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { if (confirm('ลบรายการนี้?')) walletDel(b.dataset.wdel); });
+  if (tab === 'plan') planBind(v);
   if (tab !== 'water') return;
   v.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { draft = makeDraft(ymAdd(draft.m, +b.dataset.mv)); render(); });
   v.querySelectorAll('[data-k]').forEach(i => { i.oninput = () => setDraftVal(i.dataset.k, i.value); i.onchange = () => { if ((db.months[draft.m]?.note || '') !== draft.note.trim()) commitDraft(); }; });
@@ -1241,6 +1447,11 @@ function bindView() {
   v.querySelectorAll('[data-slipdel]').forEach(b => b.onclick = () => { const s = draft.slips.find(x => x.id === b.dataset.slipdel); if (!s || !confirm(`เอาสลิป ${money(s.a, 2)} บาท ออก? ยอดในรายการจะลดลงด้วย`)) return; applySlip(s, -1); draft.slips = draft.slips.filter(x => x !== s); if (s.f) driveCall({ action: 'trash', id: s.f }).catch(() => {}); commitOrRender(); });
 }
 const ACT = {
+  'plan-copy': () => planCopy(),
+  'plan-other': () => { const id = uid(); planEdit(planM, p => { p.other.push({ id, n: '', a: '' }); }); $(`[data-pon="${id}"]`)?.focus(); },
+  'plan-send': () => { document.activeElement?.blur?.(); planSendSheet(); },
+  'plan-undo': () => planUndoSend(),
+  'plan-clear': () => planClearSheet(),
   'go-water': () => { draft = makeDraft(suggestMonth()); go('water'); },
   'go-wallet': () => { walletM = thisYm(); go('wallet'); },
   'go-port': b => { portTab = b.dataset.p || 'inv'; go('port'); },
