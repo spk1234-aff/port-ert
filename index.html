@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-20f">
+<meta name="app-ver" content="2026-12-21a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -326,6 +326,27 @@ body.hide-amt .cardbox .hint,body.hide-amt [data-y]{filter:blur(7px)}
 @media (max-width:430px){.sumbar{gap:8px;padding:8px 10px}.sumbar .btn{font-size:20px;padding:6px 11px}}
 @media (max-width:389px){.sumbar .btn{font-size:19px;padding:6px 10px}}
 #view>.card+.card,#view>.card+.step,#planRoot>.card+.step,#planRoot>.banner+.step{margin-top:12px}
+/* ===== เมนูใหม่ ===== */
+nav.tabs button,nav.tabs button.on{flex:1 1 0;font-size:18px;padding:6px 0 4px;min-width:0}
+nav.tabs .ti{height:34px}nav.tabs .ti svg{width:32px;height:32px}
+@media (max-width:389px){nav.tabs button,nav.tabs button.on{font-size:17px}}
+.sumbar{bottom:2px}.pill{padding:4px 12px 1px;line-height:1.4;display:inline-block}.btn.sm{padding-top:6px;padding-bottom:2px}.card .btn{white-space:normal}
+@media (max-width:520px){.goalhero .plantbox{width:150px;margin:var(--crop,0) auto 0}.goalhero .gtext .hint{font-size:17px}}
+nav.tabs .plus{color:var(--g2);font-weight:700}
+nav.tabs .plus span{display:grid;place-items:center;width:54px;height:54px;margin:-24px auto 4px;border-radius:50%;background:var(--g);color:#fff;font-size:40px;font-weight:400;line-height:1;padding-bottom:2px;border:4px solid #fff;box-shadow:0 3px 0 var(--edge),0 8px 16px -8px rgba(13,92,59,.7)}
+.seg{display:flex;gap:4px;background:#e2eee7;border-radius:16px;padding:4px;margin:0 0 12px}
+.seg button{flex:1 1 auto;min-width:0;border:0;background:none;font:inherit;font-size:20px;line-height:1.4;min-height:44px;padding:4px 4px 0;border-radius:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--g2);font-weight:700;box-shadow:0 2px 0 var(--edge)}
+.qh{font-weight:700;color:var(--mute);line-height:1.5}.qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qb{border:1px solid var(--line);border-radius:18px;background:#fff;font:inherit;font-size:18px;line-height:1.35;min-height:92px;padding:8px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 0 var(--edge)}
+.qb span{font-size:30px;line-height:1.2}.qb.qin{background:#f1f9f4}
+@media (max-width:420px){.qb{font-size:17px}}
+.hm{border:0;background:none;font:inherit;color:inherit;width:100%;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:0}
+.todo{margin-top:12px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary{display:flex;align-items:center;gap:8px}summary::after{content:'';margin:0 6px 0 auto;flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s}details[open]>summary::after{transform:rotate(45deg)}
+.more{margin-top:14px;padding:10px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);font-weight:700;line-height:1.5}
+.sset{border:1px solid var(--line);border-radius:16px;padding:8px 14px}.sset>summary{font-weight:700;font-size:21px;line-height:1.6}.ssb{display:flex;flex-direction:column;gap:10px;padding:8px 0 6px}
 </style>
 </head>
 <body>
@@ -401,7 +422,7 @@ const TAB_SVG = {
 };
 TAB_SVG.lend = '<svg viewBox="0 0 200 200"><circle cx="84" cy="88" r="46" fill="#e7b23a"/><circle cx="84" cy="88" r="31" fill="#f6d67c"/><path d="M84 70v36M72 80h17a8 8 0 010 16H72" stroke="#a9760c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 150c22-16 46-18 68-8l30 6c12 2 12 18-2 18H92" stroke="#1f8a5b" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 152l34-16c12-5 20 9 9 16l-42 24c-10 5-20 6-32 4l-40-8" stroke="#2fae74" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 TAB_SVG.plan = '<svg viewBox="0 0 200 200"><rect x="40" y="38" width="120" height="136" rx="20" fill="#fff" stroke="#1f8a5b" stroke-width="10"/><rect x="72" y="24" width="56" height="30" rx="12" fill="#e7b23a"/><path d="M62 84l9 9 16-18M62 126l9 9 16-18" stroke="#2fae74" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 88h34M104 130h34" stroke="#2f6fd0" stroke-width="10" stroke-linecap="round"/></svg>';
-const TABS = [['home', 'ภาพรวม'], ['plan', 'วางแผน'], ['water', 'รดน้ำ'], ['wallet', 'ใช้จ่าย'], ['port', 'พอร์ต'], ['lend', 'ให้ยืม'], ['hist', 'ย้อนหลัง']];
+TAB_SVG.card = '<svg viewBox="0 0 200 200"><rect x="24" y="48" width="152" height="108" rx="20" fill="#e0663a"/><rect x="24" y="74" width="152" height="24" fill="#8f3418"/><rect x="44" y="118" width="46" height="16" rx="8" fill="#ffe0d2"/><circle cx="146" cy="126" r="13" fill="#f6d67c"/></svg>';
 
 /* ====================== ตัวช่วย ====================== */
 const $ = s => document.querySelector(s);
@@ -561,10 +582,56 @@ function donut(parts) {
 }
 /* ====================== หน้าจอ ====================== */
 let tab = localStorage.getItem('plook-tab') || 'home', portTab = 'inv', histYear = thisYm().slice(0, 4), chartRange = '12';
-function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${t}"><span class="ti">${TAB_SVG[k]}</span>${t}</button>`).join('');
-  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
+/* ---------- เมนู: 4 กลุ่ม + ปุ่มบันทึกตรงกลาง ----------
+   tab เดิม (home plan water wallet port lend hist) ยังใช้เหมือนเดิม เมนูล่างแค่จัดกลุ่ม หน้าในกลุ่มเดียวกันสลับด้วยแถบด้านบน */
+const NAV = { home: ['หน้าแรก', 'home'], month: ['เดือนนี้', 'wallet'], debt: ['หนี้', 'card'], asset: ['ทรัพย์สิน', 'port'] };
+const SEG = { month: [['plan', 'วางแผน'], ['water', 'รดน้ำ'], ['wallet:cash', 'ใช้จ่าย']], debt: [['port:debt', 'หนี้ทั้งหมด'], ['wallet:card', 'บัตร'], ['lend', 'ให้ยืม']], asset: [['port:inv', 'ลงทุน'], ['port:sav', 'เงินเก็บ'], ['hist', 'ย้อนหลัง'], ['port:year', 'รายปี']] };
+const segKey = () => tab === 'wallet' ? 'wallet:' + walletTab : tab === 'port' ? 'port:' + portTab : tab;
+const navGroup = () => Object.keys(SEG).find(g => SEG[g].some(([k]) => k === segKey())) || 'home';
+const navLast = { month: 'wallet:cash', debt: 'port:debt', asset: 'port:inv' };
+function goSeg(k) {
+  const [t, s] = k.split(':'), mo = SEG.month.some(x => x[0] === k) && navGroup() === 'month' ? (tab === 'plan' ? planM : tab === 'water' ? draft?.m : walletM) : null;
+  if (t === 'wallet') { walletTab = s; if (mo) walletM = mo; else if (s === 'cash') walletM = thisYm(); } if (t === 'port') portTab = s;
+  if (t === 'plan' && mo) planM = mo; if (t === 'water' && mo && draft?.m !== mo) draft = makeDraft(mo);   // สลับหน้าในกลุ่มเดือน ยังอยู่เดือนเดิม
+  go(t);
 }
+function segHTML() { const g = navGroup(); if (g === 'home') return ''; navLast[g] = segKey(); return `<div class="seg" role="tablist">${SEG[g].map(([k, t]) => `<button data-seg="${k}" role="tab" aria-selected="${k === segKey()}" class="${k === segKey() ? 'on' : ''}">${t}</button>`).join('')}</div>`; }
+function renderTabs() {
+  const g = navGroup(), b = ([k, [t, ic]]) => `<button data-nav="${k}" class="${g === k ? 'on' : ''}"><span class="ti">${TAB_SVG[ic]}</span>${t}</button>`, L = Object.entries(NAV).map(b);
+  $('#tabs').innerHTML = `${L[0]}${L[1]}<button class="plus" id="navPlus" aria-label="บันทึกรายการ"><span>+</span>บันทึก</button>${L[2]}${L[3]}`;
+  $('#tabs').querySelectorAll('[data-nav]').forEach(x => x.onclick = () => { const k = x.dataset.nav; if (k === 'home') return go('home'); if (k === navGroup()) return $('#view').scrollTo({ top: 0, behavior: 'smooth' }); goSeg(navLast[k]); });
+  $('#navPlus').onclick = () => { if (!(tab === 'wallet' && walletTab === 'cash')) walletM = thisYm(); quickSheet('all'); };
+}
+// เลือกก่อนว่าเงินไปไหน/มาจากไหน แล้วค่อยใส่ยอด
+const QUICK = { out: [['exp', '🛒', 'ซื้อของ'], ['bill', '🧾', 'จ่ายบิล'], ['card', '💳', 'จ่ายบัตร'], ['debt', '🪨', 'จ่ายหนี้'], ['loan', '🤝', 'ให้ยืม'], ['sav', '🐷', 'ออมเงิน'], ['inv', '📈', 'ลงทุน']], in: [['inc', '💰', 'เงินเข้า'], ['loan', '🤝', 'คนคืนเงิน'], ['sav', '🐷', 'ถอนเงินเก็บ'], ['inv', '📈', 'ถอนพอร์ต'], ['debt', '🏧', 'กู้ / กดเงินสด']] };
+function quickSheet(mode) {
+  const m = walletM; if (db.months[m]?.close) return toast(`${ymLabel(m)} ปิดเดือนแล้ว ยกเลิกการปิดก่อน`);
+  const grid = (k, l) => `<div class="qg">${l.map(([t, e, n]) => `<button class="qb q${k}" data-qk="${k}:${t}"><span>${e}</span>${n}</button>`).join('')}</div>`;
+  openSheet(`${shHead(mode === 'in' ? 'เงินเข้าจากไหน' : mode === 'out' ? 'จ่ายค่าอะไร' : 'บันทึกอะไร')}${m !== thisYm() ? `<div class="hint">บันทึกลงเดือน${ymLabel(m)}</div>` : ''}
+    ${mode !== 'in' ? `${mode === 'all' ? '<div class="qh">เงินออก</div>' : ''}${grid('out', [...QUICK.out, ['swipe', '🏷️', 'รูดบัตร']])}` : ''}${mode !== 'out' ? `${mode === 'all' ? '<div class="qh">เงินเข้า</div>' : ''}${grid('in', QUICK.in)}` : ''}`);
+  $('#sheet').querySelectorAll('[data-qk]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.qk.split(':'); t === 'swipe' ? cardTx() : walletPad(k === 'out' ? 'spend' : 'top', null, t, () => quickSheet(mode)); });
+}
+// สิ่งที่ควรทำตอนนี้ รวมไว้ที่เดียวบนหน้าแรก
+function todoHTML() {
+  const now = thisYm(), pm = ymAdd(now, -1), nx = ymAdd(now, 1), day = +todayISO().slice(8), sm = suggestMonth(), L = [];
+  [pm, now].forEach(m => { const df = tutorDiff(m); if (df) L.push(['📒', `เงินสอนพิเศษ${ymLabel(m).split(' ')[0]}เปลี่ยนไป`, [df.add.length ? `รับเพิ่ม ${df.add.length}` : '', df.del.length ? `ยกเลิก ${df.del.length}` : ''].filter(Boolean).join(' · ') + ' รายการ', 'อัปเดต', `data-act="tutor-sync" data-m="${m}"`]); });
+  if (sm && !db.months[sm]?.done && (sm < now || day >= 25)) L.push(['💧', `รดน้ำเดือน${ymLabel(sm).split(' ')[0]}`, 'ใส่เงินเข้า แล้วแบ่งเงิน', 'เริ่ม', 'data-act="go-water"']);
+  cardsLive().forEach(c => [now, nx].forEach(m => { const b = cardBill(c, m), d = cardDueDate(c, m), rest = r2(b.bill - b.real); if (!d || rest <= 0 || dayDiff(d) > 7) return; L.push(['💳', `จ่าย ${esc(c.name)} ${mny(rest)}`, `ภายใน ${dShort(d)} ${duePill({ due: d })}`, 'ดู', `data-act="todo-card" data-m="${m}"`]); }));
+  const due = loanStats().open.filter(x => x.due && dayDiff(x.due) <= 1); due.slice(0, 3).forEach(x => L.push(['🤝', `${esc(x.name)} ถึงกำหนดคืนเงิน`, `${mny(loanRest(x))} บาท`, 'ดู', `data-loan="${x.id}"`]));
+  if (day <= 10 && pm >= startYm() && db.months[pm]?.done && !db.months[pm].close && db.months[pm].w?.length) L.push(['📦', `ปิดเดือน${ymLabel(pm).split(' ')[0]}`, 'เลือกว่าเงินที่เหลือไปไหน', 'ทำ', `data-act="todo-close" data-m="${pm}"`]);
+  if (day >= 25 && !planOf(nx)) L.push(['📋', `วางแผนเดือน${ymLabel(nx).split(' ')[0]}`, 'ตั้งงบไว้ก่อนเริ่มเดือน', 'เริ่ม', `data-act="todo-plan" data-m="${nx}"`]);
+  return L.length ? `<div class="step todo"><h3>สิ่งที่ควรทำ<span class="tot meta">${L.length} เรื่อง</span></h3>${L.map(([e, t, s, b, a]) => `<div class="pl"><span class="pe">${e}</span><div class="pn"><div>${t}</div><div class="meta">${s}</div></div><button class="btn primary sm" ${a}>${b}</button></div>`).join('')}</div>` : '';
+}
+function homeMonthHTML() {
+  const now = thisYm(), wm = db.months[now], f = wm ? flowOf(wm) : null, on = f && (wm.done || wm.w?.length);
+  if (!on) return `<div class="card wcard" style="margin-top:12px"><div class="meta">${ymLabel(now)}</div><div class="hint">ยังไม่ได้ใส่เงินเข้าเดือนนี้</div><button class="bigbtn" data-act="water-m" data-m="${now}" style="width:100%;margin-top:6px">ใส่เงินเข้าและแบ่งเงิน</button></div>`;
+  const left = wm.close ? f.left + wx(wm).closeT : f.left;
+  return `<div class="card wcard" style="margin-top:12px"><button class="hm" data-act="go-wallet"><span class="meta">${wm.close ? 'ปิดเดือนแล้ว · เหลือ' : 'เหลือใช้ได้ ' + ymLabel(now).split(' ')[0]}</span><b class="wbig num ${left < 0 ? 'neg' : ''}">${mny(r2(left))} <span style="font-size:22px">บาท</span></b><span class="meta">ใช้ไป <span class="num">${money(f.spend)}</span> · ดูรายการ ›</span></button>
+    ${wm.close ? '' : `<div class="g2" style="margin-top:8px"><button class="bigbtn" data-act="h-spend">− จ่าย</button><button class="bigbtn alt" data-act="h-top">+ เงินเข้า</button></div>`}</div>`;
+}
+let homeMore = false; try { homeMore = localStorage.getItem('plook-more') === '1'; } catch (e) {}
+const setOpen = new Set();
+const ssH = t => `<details class="sset" data-ss="${esc(t)}" ${setOpen.has(t) ? 'open' : ''}><summary>${t}</summary><div class="ssb">`, ssE = '</div></details>';
 function go(t) { tab = t; localStorage.setItem('plook-tab', t); if (t === 'water' && !draft) draft = makeDraft(suggestMonth()); render(); $('#view').scrollTo(0, 0); }
 
 let pendingRender = false;
@@ -575,8 +642,8 @@ function render() {
   pendingRender = false;
   renderTabs();
   const v = $('#view');
-  if (tab === 'plan') { const h = planHTML(); if (h === planLast && $('#planRoot')) return; planLast = h; v.innerHTML = h; bindView(); return; }
-  v.innerHTML = tab === 'home' ? homeHTML() : tab === 'water' ? waterHTML() : tab === 'wallet' ? walletHTML() : tab === 'port' ? portHTML() : tab === 'lend' ? lendHTML() : histHTML();
+  if (tab === 'plan') { const h = planHTML(); if (h === planLast && $('#planRoot')) return; planLast = h; v.innerHTML = segHTML() + h; bindView(); return; }
+  v.innerHTML = segHTML() + (tab === 'home' ? homeHTML() : tab === 'water' ? waterHTML() : tab === 'wallet' ? walletHTML() : tab === 'port' ? portHTML() : tab === 'lend' ? lendHTML() : histHTML());
   bindView();
   if (tab === 'home') animateHome();
 }
@@ -631,11 +698,9 @@ function homeHTML() {
   const g = set.goal || { name: 'เป้าหมาย', target: 0 }, have = assetsTotal(T), gp = g.target ? have / g.target : 0;
   const sm = suggestMonth(), need = sm && !db.months[sm]?.done && (sm < now || +todayISO().slice(8) >= 25);
   let h = '';
-  [ymAdd(now, -1), now].forEach(m => { const df = tutorDiff(m); if (df) h += `<div class="banner"><span style="font-size:30px">📒</span><div class="t"><b>เงินสอนพิเศษเดือน${ymLabel(m)}เปลี่ยนไป</b><div class="hint">${[df.add.length ? `รับเงินเพิ่ม ${df.add.length} รายการ` : '', df.del.length ? `ยกเลิกรับเงิน ${df.del.length} รายการ` : ''].filter(Boolean).join(' · ')} ในแอปสอนพิเศษ</div></div><button class="btn primary" data-act="tutor-sync" data-m="${m}">อัปเดต</button></div>`; });
-  if (need) h += `<div class="banner"><span style="font-size:30px">💧</span><div class="t"><b>ถึงเวลารดน้ำเดือน ${ymLabel(sm)}</b><div class="hint">ใช้เวลาประมาณ 2 นาที</div></div><button class="btn primary" data-act="go-water">รดน้ำ</button></div>`;
   // เป้าหมาย + ต้นเงิน
   const grow = assetsTotal(Tr) - assetsTotal(Tp), left = Math.max(0, g.target - have), eta = goalEta(have, g.target);
-  h += `<div class="goalhero"><div class="plantbox" id="plantBox" data-p="${gp}">${plantSVG(gp)}</div>
+  h += `<div class="goalhero"><div class="plantbox" id="plantBox" data-p="${gp}" style="--crop:${Math.round(Math.max(0, 1 - gp * 1.6) * -100)}px">${plantSVG(gp)}</div>
     <div class="gtext"><div class="k">🎯 ${esc(g.name)}</div>
       <div class="v num" id="goalHave" data-v="${have}">${money(have)}</div>
       <div class="of num">จาก ${money(g.target)} บาท</div>
@@ -644,11 +709,8 @@ function homeHTML() {
       ${grow ? `<div class="d num ${grow > 0 ? 'pos' : 'neg'}">${grow > 0 ? '🌱 โตขึ้น' : 'ลดลง'} ${money(Math.abs(grow))} บาท ในเดือน${ymLabel(ref)}</div>` : ''}
       ${eta ? `<div class="hint">${eta}</div>` : ''}</div></div>
     <div class="milestones">${[0.25, 0.5, 0.75, 1].map(x => `<span class="${gp >= x ? 'on' : ''}">${gp >= x ? '✓ ' : ''}${kfmt(g.target * x)}</span>`).join('')}</div>`;
-  { const wm = db.months[now], wf = wm ? flowOf(wm) : null; if (wf && (wm.done || wm.w?.length)) h += `<button class="card portval" data-act="go-wallet" style="width:100%;margin-top:12px;text-align:left;cursor:pointer;font:inherit"><span style="font-size:30px">👛</span><span class="grow"><span class="meta" style="display:block">เงินใช้จ่าย${ymLabel(now)} ${wm.close ? '(ปิดเดือนแล้ว)' : 'เหลือใช้ได้'}</span><b class="num ${wf.left < 0 ? 'neg' : ''}" style="font-size:30px">${money(wm.close ? wf.left + wx(wm).closeT : wf.left)} บาท</b></span><span class="meta">ใช้ไป ${money(wf.spend)} ›</span></button>`; }
-  if (cardsLive().length) { const C = cardSum(now), nx = cardsLive().map(c => ({ c, b: cardBill(c, now), d: cardDueDate(c, now) })).filter(x => x.b.bill > x.b.real && x.d).sort((a, b) => a.d.localeCompare(b.d))[0];
-    h += `<button class="card portval" data-act="go-card" style="width:100%;margin-top:12px;text-align:left;cursor:pointer;font:inherit"><span style="font-size:30px">💳</span><span class="grow"><span class="meta" style="display:block">บิลบัตรเดือนนี้ที่ยังไม่จ่าย</span><b class="num" style="font-size:30px">${money(C.rest)} บาท</b>${nx ? `<span class="meta" style="display:block">${esc(nx.c.name)} ภายใน ${dShort(nx.d)} ${duePill({ due: nx.d })}</span>` : ''}</span><span class="meta">›</span></button>`; }
+  h += homeMonthHTML() + todoHTML();
   { const L = loanStats(), due = L.open.filter(x => x.due && dayDiff(x.due) <= 1);
-    if (due.length) h += `<div class="banner" style="margin-top:12px;margin-bottom:0"><span style="font-size:30px">🤝</span><div class="t"><b>ให้ยืมถึงกำหนดคืน ${due.length} รายการ</b><div class="hint">${due.slice(0, 3).map(x => esc(x.name)).join(' · ')}</div></div><button class="btn primary" data-act="go-lend">ดู</button></div>`;
     h += `<div class="tiles">
       <button class="tile" style="--c:var(--inv)" data-act="go-port" data-p="inv"><span class="tn"><i>📈</i>ลงทุน</span><span class="tv num">${money(T.port)}</span><span class="ts">${live(set.assets).length} พอร์ต ›</span></button>
       <button class="tile" style="--c:var(--sav)" data-act="go-port" data-p="sav"><span class="tn"><i>🐷</i>เงินเก็บ</span><span class="tv num">${money(T.sav)}</span><span class="ts">${live(set.savings).length} บัญชี ›</span></button>
@@ -665,6 +727,7 @@ function homeHTML() {
         <div class="hint">ปลดไปแล้ว <b class="pos">${pct(st - c.bal, st)}</b> จาก ${money(st)}${last > 0 ? ` · เดือนล่าสุดลดลง ${money(last)}` : last < 0 ? ` · <span class="neg">เดือนล่าสุดเพิ่มขึ้น ${money(-last)}</span>` : ''}</div>
         <div class="hint">${c.bal <= 0 ? '🎉 ปิดหนี้แล้ว' : pj?.never ? 'ยอดผ่อนน้อยกว่าดอกเบี้ย' : pj ? `ผ่อนแบบนี้ หมดหนี้ ${ymLabel(pj.end)}` : ''}</div></div></div>`; });
   }
+  h += `<details id="homeMore" ${homeMore ? 'open' : ''}><summary class="more">เงินไปไหนบ้าง และกราฟการเติบโต</summary>`;
   // เงินไหลไปไหน
   const lm = lastDone(), f = flowOf(db.months[lm]);
   h += `<h2>เงินไปไหน <span class="sub">${lm ? ymLabel(lm) : ''}</span></h2><div class="card">`;
@@ -681,6 +744,7 @@ function homeHTML() {
   const start = chartRange === 'all' ? firstYm() : ymAdd(now, -11), ms = rangeYm(start < firstYm() ? firstYm() : start, now);
   h += `<h2>การเติบโต <span class="sub"><span class="chips" style="display:inline-flex;vertical-align:middle">${[['12', '12 เดือน'], ['all', 'ทั้งหมด']].map(([k, t]) => `<button class="chip ${chartRange === k ? 'on' : ''}" data-range="${k}">${t}</button>`).join('')}</span></span></h2>
     <div class="card">${lineChart([{ name: 'ทรัพย์สินรวม', color: '#13734a', v: ms.map(m => assetsTotal(totalsAt(m))), fill: true }, { name: 'เงินลงทุนที่ใส่ไป', color: '#2f6fd0', v: ms.map(m => totalsAt(m).inv), dash: true, w: 2 }, { name: 'สุทธิ (หักหนี้)', color: '#8c7f72', v: ms.map(m => totalsAt(m).net), w: 2 }], ms.map(ymShort), { label: 'กราฟทรัพย์สิน' })}</div>`;
+  h += '</details>';
   // สุทธิ (ท้ายหน้า)
   const dNet = Tr.net - Tp.net;
   h += `<h2>ทรัพย์สินสุทธิ</h2><div class="card networth">
@@ -881,7 +945,7 @@ function draftFlow(d) {
 }
 /* ---------- ช่องข้อมูลในร่าง (ใช้ร่วมกับหน้าเพิ่มรายการ) ---------- */
 const TY = { inc: ['เงินเข้า', 'var(--inc)', 'var(--inc-t)'], exp: ['ใช้จ่าย', 'var(--exp)', 'var(--exp-t)'], inv: ['ลงทุน', 'var(--inv)', 'var(--inv-t)'], sav: ['เงินเก็บ', 'var(--sav)', 'var(--sav-t)'], debt: ['ใช้หนี้', 'var(--debt)', 'var(--debt-t)'] };
-Object.assign(TY, { card: ['บัตร', 'var(--exp)', 'var(--exp-t)'], loan: ['ให้ยืม', '#d39a3c', '#8a5a12'] });
+Object.assign(TY, { card: ['บัตร', 'var(--exp)', 'var(--exp-t)'], bill: ['บิล', 'var(--exp)', 'var(--exp-t)'], loan: ['ให้ยืม', '#d39a3c', '#8a5a12'] });
 const tyStyle = k => `--c:${TY[k][1]};--ct:${TY[k][2]}`;
 const billCats = () => live(S().cats).filter(c => c.kind !== 'daily');
 const dayCats = () => live(S().cats).filter(c => c.kind === 'daily');
@@ -993,7 +1057,7 @@ function openPad(o) {
   const press = k => { let a = st.amt; if (k === 'del') a = a.slice(0, -1); else if (k === '.') { if (!a.includes('.')) a = (a || '0') + '.'; } else if (a.length < 9 && !(a.includes('.') && a.split('.')[1].length >= 2)) a = a === '0' ? k : a + k; st.amt = a; refresh(); };
   const draw = () => {
     const ot = opt(), list = o.opts[st.type] || [];
-    let h = `<div class="row"><h3 class="grow">${o.title}</h3><button class="btn ghost" data-close>ปิด</button></div>`;
+    let h = `<div class="row">${o.back ? '<button class="btn ghost" data-back aria-label="กลับ">‹</button>' : ''}<h3 class="grow">${o.title}</h3><button class="btn ghost" data-close>ปิด</button></div>`;
     if (!o.lockType && o.types.length > 1) h += `<div class="ptypes" style="grid-template-columns:repeat(${o.types.length > 4 ? 3 : o.types.length},1fr)">${o.types.map(k => `<button class="pt ${st.type === k ? 'on' : ''}" style="${tyStyle(k)}" data-pt="${k}">${o.typeName?.[k] || TY[k][0]}</button>`).join('')}</div>`;
     h += `<div class="padopts ${list.some(x => x.ico) ? 'list' : ''}" style="${tyStyle(o.color?.(st.type) || st.type)}">${list.length ? list.map(x => `<button class="opt ${st.pick === x.v ? 'on' : ''} ${x.warn ? 'warn-o' : ''}" data-opt="${esc(x.v)}">${x.ico ? icoHTML(x.ico, 1) : ''}<span class="ot"><span>${esc(x.name)}</span>${x.sub ? `<span class="meta">${esc(x.sub)}</span>` : ''}</span>${x.tag ? `<span class="otag" style="${x.tagStyle || ''}">${x.tag}</span>` : ''}</button>`).join('') : o.empty?.[st.type] ? `<div class="hint">${o.empty[st.type]}</div>` : `<div class="hint">ยังไม่มีรายการในกลุ่มนี้ <button class="sugg" data-gosettings>เพิ่มในตั้งค่า</button></div>`}</div>`;
     h += `<div class="amt" style="${tyStyle(o.color?.(st.type) || st.type)}"><span class="meta" style="color:inherit">${ot ? esc(ot.name) : 'เลือกรายการก่อน แล้วกดตัวเลข'}</span><b class="num" id="padAmt">${fmt()}</b></div>`;
@@ -1007,6 +1071,7 @@ function openPad(o) {
     const sh = $('#sheet'), keep = () => { if ($('#padNote')) st.note = $('#padNote').value; if ($('#padDate')) st.date = $('#padDate').value; };
     sh.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { keep(); st.type = b.dataset.pt; st.pick = ''; draw(); });
     sh.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { keep(); st.pick = b.dataset.opt; draw(); });
+    if (o.back) sh.querySelector('[data-back]').onclick = o.back;
     sh.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.amt = String(r2(b.dataset.q)); refresh(); });
     sh.querySelectorAll('[data-key]').forEach(b => b.onclick = () => press(b.dataset.key));
     if ($('#padNote')) $('#padNote').addEventListener('input', refresh);
@@ -1303,7 +1368,6 @@ function cardOwe(c, m = thisYm()) {
   return r2(t);
 }
 const cardSum = m => cardsLive().reduce((o, c) => { const b = cardBill(c, m); o.bill += Math.max(0, b.bill); o.min += b.min; o.real += b.real; o.rest += Math.max(0, b.bill - b.real); return o; }, { bill: 0, min: 0, real: 0, rest: 0 });
-const walletSeg = () => `<div class="chips" style="justify-content:center;margin:0 0 10px">${[['cash', '👛 เงินสด'], ['card', '💳 บัตร / สินเชื่อ']].map(([k, t]) => `<button class="chip ${walletTab === k ? 'on' : ''}" data-act="w-tab" data-t="${k}">${t}</button>`).join('')}</div>`;
 function cardPill(c, m, b) {
   if (b.before || b.bill <= 0) return ''; if (b.real >= b.bill) return '<span class="pill ok">จ่ายครบแล้ว</span>';
   if (b.real > 0) return `<span class="pill soon">จ่ายแล้ว ${mny(b.real)}</span>`;
@@ -1312,7 +1376,7 @@ function cardPill(c, m, b) {
 const txSub = (c, x) => [dShort(x.d), x.t.rep ? 'ทุกเดือน' : '', S().cats.some(k => k.id === x.t.cat && k.name !== x.t.n) ? catName(x.t.cat) : '', x.n > 1 ? `งวด ${x.i + 1}/${x.n}` : '', x.t.w ? 'นำเข้ากระป๋องแล้ว' : ''].filter(Boolean).join(' · ');
 function cardsHTML() {
   const m = walletM, cs = cardsLive(), now = thisYm(), T = cardSum(m);
-  let h = `<div class="monthpick"><button data-wm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-wm="1" aria-label="เดือนถัดไป">›</button></div>${walletSeg()}`;
+  let h = `<div class="monthpick"><button data-wm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-wm="1" aria-label="เดือนถัดไป">›</button></div>`;
   if (!cs.length) return h + `<div class="empty">ยังไม่มีบัตรหรือสินเชื่อ<br>เพิ่มบัตรก่อน แล้วบันทึกทุกครั้งที่รูด กด หรือผ่อน<br>แอปจะรวมเป็นยอดที่ต้องจ่ายของแต่ละเดือนให้</div><button class="bigbtn" data-act="card-add" style="width:100%;margin-top:12px">+ เพิ่มบัตร / สินเชื่อ</button>`;
   const owe = cs.reduce((t, c) => t + cardOwe(c), 0);
   h += `<div class="card wcard"><div class="meta">บิลที่ต้องจ่ายเดือนนี้</div><div class="wbig num">${mny(r2(T.bill))} <span style="font-size:24px">บาท</span></div>
@@ -1356,7 +1420,7 @@ function cardEdit(id, type = 'credit') {
   const sh = $('#sheet'); let touched = !!id, stTouched = !!id;
   const upd = () => { sh.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('on', b.dataset.ct === c.type));
     if (!stTouched) { const due = +$('#cDue').value, cat = $('#cCat')?.value; $('#cStart').value = (due && due < +todayISO().slice(8)) || (cat && db.months[now]?.exp?.[cat]) ? ymAdd(now, 1) : now; }
-    $('#cHint').innerHTML = `ยอดค้างตอนเริ่มจะอยู่ในบิล${ymLabel($('#cStart').value)} รายการผ่อนเก่าให้บันทึกตามวันที่ซื้อจริง แอปจะนับเฉพาะงวดตั้งแต่บิลนี้${c.type === 'cash' ? '<br>ยอดนี้จะไปรวมในหน้า "พอร์ต › หนี้" ให้เอง ไม่ต้องเพิ่มซ้ำ' : ''}`; };
+    $('#cHint').innerHTML = `ยอดค้างตอนเริ่มจะอยู่ในบิล${ymLabel($('#cStart').value)} รายการผ่อนเก่าให้บันทึกตามวันที่ซื้อจริง แอปจะนับเฉพาะงวดตั้งแต่บิลนี้${c.type === 'cash' ? '<br>ยอดนี้จะไปรวมในหน้า "หนี้ทั้งหมด" ให้เอง ไม่ต้องเพิ่มซ้ำ' : ''}`; };
   sh.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { c.type = b.dataset.ct; if (!touched) { $('#cRate').value = CARD_T[c.type].rate; $('#cMin').value = CARD_T[c.type].min; } upd(); });
   $('#cRate').oninput = $('#cMin').oninput = () => touched = true; $('#cStart').onchange = () => { stTouched = true; upd(); }; $('#cDue').oninput = upd; if ($('#cCat')) $('#cCat').onchange = () => { const b = bills.find(x => x.id === $('#cCat').value); if (b && !$('#cN').value.trim()) $('#cN').value = b.name; upd(); }; upd();
   $('#cOk').onclick = () => { const name = $('#cN').value.trim(), day = i => { const v = inNum(i); return v == null ? '' : v >= 1 && v <= 31 && Number.isInteger(v) ? v : NaN; }, cut = day('#cCut'), due = day('#cDue');
@@ -1629,7 +1693,7 @@ function itemLabel(e) { if (e.k === 's') return catName(e.c); if (e.k === 'o') {
 function walletHTML() {
   if (walletTab === 'card') return cardsHTML();
   const m = walletM, md = db.months[m], f = flowOf(md) || flowOf(blankMonth(m)), X = wx(md), closed = !!md?.close;
-  let h = `<div class="monthpick"><button data-wm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-wm="1" aria-label="เดือนถัดไป">›</button></div>${walletSeg()}`;
+  let h = `<div class="monthpick"><button data-wm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-wm="1" aria-label="เดือนถัดไป">›</button></div>`;
   if (!md?.done) h += `<div class="banner"><span style="font-size:28px">💧</span><div class="t"><b>ยังไม่ได้รดน้ำเดือนนี้</b><div class="hint">รดน้ำ (ใส่เงินเข้าและจัดสรร) ก่อน แล้วเงินที่เหลือจะมาเป็นงบใช้จ่ายที่นี่</div></div><button class="btn primary sm" data-act="water-m" data-m="${m}">รดน้ำ</button></div>`;
   const pool = f.base + X.top, left = closed ? f.left + X.closeT : f.left, used = Math.min(100, pool > 0 ? (X.spend + X.out) / pool * 100 : X.spend + X.out ? 100 : 0);
   h += `<div class="card wcard"><div class="meta">${closed ? 'ปิดเดือนแล้ว · เงินที่เหลือ' : 'เหลือใช้ได้'}</div><div class="wbig num ${left < 0 ? 'neg' : ''}">${mny(left)} <span style="font-size:24px">บาท</span></div>
@@ -1684,7 +1748,7 @@ function outSum(md) {
   const o = { sav: 0, inv: 0, debt: 0, loan: 0 }; (md?.w || []).forEach(e => { if (e.k === 'o') { const k = e.c.split(':')[0]; o[k] = r2((o[k] || 0) + (+e.a || 0)); } });
   return [['sav', '🐷 ออม'], ['inv', '📈 ลงทุน'], ['debt', '🪨 จ่ายหนี้'], ['loan', '🤝 ให้ยืม']].filter(([k]) => o[k]).map(([k, t]) => [t, o[k]]);
 }
-function walletPad(kind, id) {
+function walletPad(kind, id, type, back) {
   if (id && db.months[walletM]?.w?.find(x => x.id === id)?.c?.startsWith?.('card:') && cardsAll().some(c => c.tx?.some(t => t.id === id))) return cardTx(id);
   const m = walletM, md = db.months[m], e = id ? md.w.find(x => x.id === id) : null, set = S(), loans = set.loans || [];
   kind = e ? (e.k === 't' ? 'top' : 'spend') : kind; const spend = kind === 'spend';
@@ -1692,7 +1756,8 @@ function walletPad(kind, id) {
   const base = (t, v) => +v ? `รดน้ำ${t}ไว้แล้ว ${mny(+v)} บาท ถ้าเป็นก้อนเดียวกัน ไม่ต้องบันทึกซ้ำ` : '';
   const person = x => ({ v: 'loan:' + x.id, ico: ico('heart', '#b7791a'), name: x.name, sub: 'ค้างอยู่ ' + mny(Math.max(0, loanRest(x))) });
   const opts = spend ? {
-    exp: [...dayCats().map(c => ({ v: c.id, name: `${c.emoji} ${c.name}` })), ...billCats().filter(c => !lk.has(c.id)).map(c => ({ v: c.id, name: `${c.emoji} ${c.name}`, tip: base('ใส่บิลนี้', md?.exp?.[c.id]) }))],
+    exp: [...dayCats().map(c => ({ v: c.id, name: `${c.emoji} ${c.name}` })), ],
+    bill: billCats().filter(c => !lk.has(c.id)).map(c => ({ v: c.id, name: `${c.emoji} ${c.name}`, tip: base('ใส่บิลนี้', md?.exp?.[c.id]) })),
     card: cardsLive().map(c => { const k = m < c.start ? c.start : m, b = cardBill(c, k), rest = Math.max(0, r2(b.bill - (k === m ? b.real : 0))), mn = Math.max(0, r2(b.min - b.real)); return { v: 'card:' + c.id, ico: c, name: c.name, sub: `บิล${mShort(k)} เหลือจ่าย ${mny(rest)}`, quick: [rest ? ['เต็ม', rest] : 0, mn && mn < rest ? ['ขั้นต่ำ', mn] : 0].filter(Boolean) }; }),
     debt: live(set.debts).map(x => ({ v: 'debt:' + x.id, ico: x, name: x.name, sub: 'คงเหลือ ' + money(debtAt(x, m).bal), tip: base('จ่ายหนี้นี้', md?.debt?.[x.id]), quick: +x.payment ? [['งวดละ', +x.payment]] : [] })),
     loan: [...loans.filter(x => loanRest(x) > 0 || e?.c === 'loan:' + x.id).map(person), ...(e ? [] : [{ v: 'loan:new', ico: ico('heart', '#1f8a5b'), name: '+ คนใหม่', sub: 'พิมพ์ชื่อด้านล่าง', note: 'ชื่อผู้ยืม', req: true }])],
@@ -1705,14 +1770,13 @@ function walletPad(kind, id) {
     inv: live(set.assets).map(a => ({ v: 'inv:' + a.id, ico: a, name: a.name, sub: 'มูลค่า ' + money(assetAt(a, m).value) })),
     debt: [...live(set.debts).map(x => ({ v: 'debt:' + x.id, ico: x, name: x.name, sub: 'คงเหลือ ' + money(debtAt(x, m).bal), warn: true })), ...(e ? [] : cardsLive().filter(c => c.type === 'cash').map(c => ({ v: 'draw:' + c.id, ico: c, name: c.name, sub: 'ค้างอยู่ ' + money(cardOwe(c)), warn: true })))],
   };
-  const own = e?.k === 's' ? cardCat(e.c) : null, pick0 = own ? 'card:' + own.id : e?.c || '', type0 = !e ? '' : own ? 'card' : e.k === 's' ? 'exp' : e.c.split(':')[0];
-  if (e && type0 === 'exp' && !opts.exp.some(x => x.v === e.c)) opts.exp.push({ v: e.c, name: catName(e.c) }); if (own && !opts.card.some(x => x.v === pick0)) opts.card.push({ v: pick0, ico: own, name: own.name });
+  const own = e?.k === 's' ? cardCat(e.c) : null, pick0 = own ? 'card:' + own.id : e?.c || '', type0 = !e ? type : own ? 'card' : e.k === 's' ? (billCats().some(c => c.id === e.c) ? 'bill' : 'exp') : e.c.split(':')[0];
+  if (e && e.k === 's' && !own && !opts[type0].some(x => x.v === e.c)) opts[type0].push({ v: e.c, name: catName(e.c) }); if (own && !opts.card.some(x => x.v === pick0)) opts.card.push({ v: pick0, ico: own, name: own.name });
   const tail = { card: 'บิลบัตรลดลง', debt: 'ยอดหนี้ลดลง', loan: 'ไปอยู่ในเมนูให้ยืม', sav: 'เงินเก็บเพิ่มขึ้น', inv: 'เงินในพอร์ตเพิ่มขึ้น' };
   openPad({
-    title: e ? 'แก้ไขรายการ' : spend ? 'จ่าย / เอาเงินไปไหน' : 'เงินเข้ากระป๋อง', types: spend ? ['exp', 'card', 'debt', 'loan', 'sav', 'inv'] : ['inc', 'loan', 'sav', 'inv', 'debt'], lockType: !!e,
-    typeName: spend ? { exp: 'ซื้อของ บิล', card: 'จ่ายบัตร', debt: 'จ่ายหนี้', loan: 'ให้ยืม', sav: 'ออม', inv: 'ลงทุน' } : { inc: 'เงินเข้า', loan: 'รับคืน', sav: 'ถอนออม', inv: 'ถอนพอร์ต', debt: 'กู้ / กด' },
-    empty: { card: 'ยังไม่มีบัตร เพิ่มได้ที่ ใช้จ่าย › บัตร / สินเชื่อ', loan: 'ยังไม่มีคนค้างยืมเงิน' },
-    opts, type: type0, pick: pick0, amt: e?.a || '', note: e?.n || '', date: e?.d || dflt, alwaysDate: true, alwaysNote: true,
+    title: e ? 'แก้ไขรายการ' : (QUICK[spend ? 'out' : 'in'].find(x => x[0] === type0) || [])[2] || 'บันทึก', types: [type0], lockType: true, back: e ? null : back,
+    empty: { card: 'ยังไม่มีบัตร เพิ่มได้ที่ เมนู หนี้ › บัตร', loan: 'ยังไม่มีคนค้างยืมเงิน' },
+    opts, type: type0, pick: pick0 || (opts[type0]?.length === 1 ? opts[type0][0].v : ''), amt: e?.a || '', note: e?.n || '', date: e?.d || dflt, alwaysDate: true, alwaysNote: true,
     hint: (st, o) => !o ? '' : [spend ? (tail[st.type] ? `เงินใช้จ่ายลดลง และ${tail[st.type]}` : '') : st.type === 'debt' ? '<span class="neg">เงินใช้จ่ายเพิ่มขึ้น แต่ยอดหนี้เพิ่มขึ้นเท่ากัน</span>' : st.type === 'loan' ? 'ยอดค้างของคนนี้ลดลง ไม่นับเป็นรายได้' : '', e ? '' : o.tip ? `<span class="neg">${o.tip}</span>` : ''].filter(Boolean).join('<br>'),
     onSave: st => walletSave(m, e, spend, st, dflt), onDel: e ? () => walletDel(e.id) : null,
   });
@@ -1721,7 +1785,7 @@ function walletSave(m, e, spend, st, dflt) {
   const [k, x] = st.pick.split(':'), id = e?.id || uid(), d = st.date || dflt, n = st.note.trim(); let c = st.pick, kind = spend ? 'o' : 't';
   if (k === 'draw') { const t = { id, d, n, a: st.amt, k: 1, r: 0, w: m }; cardWallet(null, m, x, t); putCards(l => { (l.find(i => i.id === x).tx ||= []).push(t); }); return toast('เงินเข้ากระป๋องแล้ว ยอดบัตรเพิ่มขึ้น'); }
   const it = { id, k: kind, c, a: st.amt, d, n };
-  if (spend && st.type === 'exp') it.k = 's';
+  if (spend && (st.type === 'exp' || st.type === 'bill')) it.k = 's';
   if (spend && k === 'card') { const cd = cardBy(x); it.k = 's'; it.c = cd.cat; if (m < cd.start) it.pre = (cd.ep || 0) + 1; }
   if (k === 'loan') {
     let lid = x; const same = x === 'new' && n ? (S().loans || []).find(y => y.name.trim() === n) : null;
@@ -1731,7 +1795,7 @@ function walletSave(m, e, spend, st, dflt) {
     else { it.c = 'loan:' + lid; putLoans(l => loanPut(e && e.c !== it.c ? loanDrop(l, id) : l, lid, it)); }
   }
   putWallet(m, md => { const i = md.w.findIndex(y => y.id === id); if (i >= 0) md.w[i] = it; else md.w.push(it); });
-  toast(spend ? { exp: 'บันทึกจ่ายแล้ว', card: 'จ่ายบัตรแล้ว บิลลดลง', debt: 'จ่ายหนี้แล้ว ยอดหนี้ลดลง', loan: 'บันทึกในเมนูให้ยืมแล้ว', sav: 'ออมแล้ว 🌱', inv: 'ลงทุนแล้ว 🌱' }[st.type] : 'เงินเข้ากระป๋องแล้ว');
+  toast(spend ? { exp: 'บันทึกจ่ายแล้ว', bill: 'จ่ายบิลแล้ว', card: 'จ่ายบัตรแล้ว บิลลดลง', debt: 'จ่ายหนี้แล้ว ยอดหนี้ลดลง', loan: 'บันทึกในเมนูให้ยืมแล้ว', sav: 'ออมแล้ว 🌱', inv: 'ลงทุนแล้ว 🌱' }[st.type] : 'เงินเข้ากระป๋องแล้ว');
 }
 function walletDel(id) {
   const e = db.months[walletM]?.w?.find(x => x.id === id); putWallet(walletM, x => { x.w = x.w.filter(y => y.id !== id); });
@@ -1786,13 +1850,13 @@ function saveDraft() {
   const d = draft, cur = db.months[d.m];
   if (d.restored || (cur?.note || '') !== d.note.trim()) commitDraft();
   if (db.months[d.m]?.done) toast(`รดน้ำ ${ymLabel(d.m)} แล้ว 🌱`);
-  draft = null; tab = 'home'; localStorage.setItem('plook-tab', 'home'); render(); $('#view').scrollTo(0, 0);
+  draft = null; walletTab = 'cash'; walletM = d.m; tab = 'wallet'; localStorage.setItem('plook-tab', 'wallet'); render(); $('#view').scrollTo(0, 0);
 }
 
 /* ---------- พอร์ต ---------- */
 function portHTML() {
   const now = thisYm(), set = S();
-  let h = `<div class="chips" style="justify-content:center;margin:4px 0 10px">${[['inv', 'ลงทุน'], ['sav', 'เงินเก็บ'], ['debt', 'หนี้'], ['year', 'รายปี']].map(([k, t]) => `<button class="chip ${portTab === k ? 'on' : ''}" data-ptab="${k}">${t}</button>`).join('')}</div>`;
+  let h = '';
   if (portTab === 'inv') {
     const as = live(set.assets), rows = as.map(a => ({ a, ...assetAt(a, now) })), inv = rows.reduce((t, r) => t + r.inv, 0), val = rows.reduce((t, r) => t + r.value, 0);
     h += `<div class="card"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div><div class="hint">มูลค่ารวม</div><div class="big num">${money(val)}</div></div><div><div class="hint">เงินที่ใส่ไป</div><div class="big num">${money(inv)}</div></div><div><div class="hint">กำไร</div><div class="big num ${val - inv >= 0 ? 'pos' : 'neg'}">${signed(val - inv)}<div style="font-size:18px">(${pct(val - inv, inv)})</div></div></div></div></div>`;
@@ -1914,7 +1978,8 @@ function bindView() {
   const v = $('#view');
   v.querySelectorAll('[data-act]').forEach(b => b.onclick = () => ACT[b.dataset.act]?.(b));
   v.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { chartRange = b.dataset.range; render(); });
-  v.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { portTab = b.dataset.ptab; render(); });
+  v.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => goSeg(b.dataset.seg));
+  { const d = v.querySelector('#homeMore'); if (d) d.ontoggle = () => { homeMore = d.open; try { localStorage.setItem('plook-more', homeMore ? '1' : '0'); } catch (e) {} }; }
   v.querySelectorAll('[data-year]').forEach(b => b.onclick = () => { histYear = b.dataset.year; render(); });
   v.querySelectorAll('[data-month]').forEach(b => b.onclick = () => showMonth(b.dataset.month));
   v.querySelectorAll('[data-asset]').forEach(b => b.onclick = () => showAsset(b.dataset.asset));
@@ -1962,8 +2027,13 @@ const ACT = {
   'water-m': b => { draft = makeDraft(b.dataset.m); go('water'); },
   'water-add': () => waterPad(),
   'port-val': () => portValSheet(),
-  'w-spend': () => walletPad('spend'),
-  'w-top': () => walletPad('top'),
+  'w-spend': () => quickSheet('out'),
+  'w-top': () => quickSheet('in'),
+  'h-spend': () => { walletM = thisYm(); quickSheet('out'); },
+  'h-top': () => { walletM = thisYm(); quickSheet('in'); },
+  'todo-card': b => { walletTab = 'card'; walletM = b.dataset.m; go('wallet'); },
+  'todo-close': b => { walletTab = 'cash'; walletM = b.dataset.m; go('wallet'); },
+  'todo-plan': b => { planM = b.dataset.m; go('plan'); },
   'w-close': () => walletClose(),
   'w-unclose': () => { if (confirm('ยกเลิกการปิดเดือนนี้? ยอดที่ลงพอร์ต/โปะหนี้ และยอดยกไปเดือนหน้าจะถูกเอาออก')) putWallet(walletM, x => { delete x.close; }); },
   'tutor-pull': () => { tutorMissing().forEach(t => draft.tutor.push({ ...t })); commitOrRender(); },
@@ -1988,26 +2058,27 @@ $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeShee
 /* ---------- ตั้งค่า ---------- */
 const catBill = () => '', catDaily = () => '';
 function showSettings() {
-  const set = S(), sec = (title, kind, list, meta) => `<h2 style="margin:8px 0 0">${title}</h2>${list.map(x => `<div class="setrow ${x.hidden ? 'hid' : ''}">${kind === 'cats' ? `<span class="emo">${esc(x.emoji)}</span>` : icoHTML(x, 1)}<div class="grow"><div>${esc(x.name)}${x.hidden ? ' <span class="meta">(ซ่อน)</span>' : ''}</div><div class="meta">${meta(x)}</div></div>${kind === 'cats' ? `<button class="btn sm" data-up="${x.id}" aria-label="เลื่อนขึ้น">↑</button>` : ''}<button class="btn sm" data-edit="${kind}:${x.id}">แก้ไข</button></div>`).join('')}<button class="btn sm" data-edit="${kind}:new${meta === catDaily ? '-daily' : ''}" style="align-self:flex-start">+ เพิ่ม</button>`;
+  const set = S(), sec = (title, kind, list, meta) => `${ssH(title)}${list.map(x => `<div class="setrow ${x.hidden ? 'hid' : ''}">${kind === 'cats' ? `<span class="emo">${esc(x.emoji)}</span>` : icoHTML(x, 1)}<div class="grow"><div>${esc(x.name)}${x.hidden ? ' <span class="meta">(ซ่อน)</span>' : ''}</div><div class="meta">${meta(x)}</div></div>${kind === 'cats' ? `<button class="btn sm" data-up="${x.id}" aria-label="เลื่อนขึ้น">↑</button>` : ''}<button class="btn sm" data-edit="${kind}:${x.id}">แก้ไข</button></div>`).join('')}<button class="btn sm" data-edit="${kind}:new${meta === catDaily ? '-daily' : ''}" style="align-self:flex-start">+ เพิ่ม</button>${ssE}`;
   openSheet(`<div class="row"><h3 class="grow">ตั้งค่า</h3><button class="btn ghost" data-close>ปิด</button></div>
     ${sec('พอร์ตลงทุน', 'assets', set.assets, a => esc(a.src || ICONS[a.icon]?.t || ''))}
     ${sec('บัญชีเงินเก็บ', 'savings', set.savings, s => `ยอดตั้งต้น ${money(s.open)}`)}
     ${sec('หนี้', 'debts', set.debts, d => `ยอด ${money(d.balance)} ณ ${d.asOf ? ymShort(d.asOf) : '-'} · ผ่อน ${money(d.payment)}`)}
     ${sec('หมวดบิลรายเดือน (หน้ารดน้ำ)', 'cats', set.cats.filter(c => c.kind !== 'daily'), catBill)}
     ${sec('หมวดใช้จ่ายรายวัน (หน้าใช้จ่าย)', 'cats', set.cats.filter(c => c.kind === 'daily'), catDaily)}
-    <h2 style="margin:8px 0 0">เป้าหมาย</h2>
+    ${ssH('เป้าหมาย')}
     <div class="row"><label class="f grow">ชื่อ<input id="gName" value="${esc(set.goal?.name || '')}"></label><label class="f grow">จำนวน (บาท)<input id="gTarget" type="text" inputmode="decimal" value="${esc(set.goal?.target || '')}"></label></div>
-    <h2 style="margin:8px 0 0">เชื่อมกับแอปอื่น</h2>
+    ${ssE}${ssH('เชื่อมกับแอปอื่น')}
     <label class="row"><input type="checkbox" id="lTutor" ${set.link?.tutor ? 'checked' : ''}> ดึงยอดรับเงินจากแอปสอนพิเศษ</label>
     <button class="btn primary" id="xSave">บันทึกเป้าหมายและการเชื่อม</button>
-    <h2 style="margin:8px 0 0">ข้อมูลเก่า</h2>
+    ${ssE}${ssH('ข้อมูลเก่า')}
     <button class="btn" id="xImport">ย้ายข้อมูลจากพอร์ตเอิ๊ต (Google Sheet)</button>
     <a class="btn" href="old/" style="text-decoration:none;text-align:center">เปิดแอปพอร์ตเอิ๊ตเดิม</a>
-    <h2 style="margin:8px 0 0">ซิงก์ข้ามเครื่อง</h2><div id="cloudBox"></div>
-    <h2 style="margin:8px 0 0">สำรองข้อมูล</h2>
+    ${ssE}${ssH('ซิงก์ข้ามเครื่อง')}<div id="cloudBox"></div>
+    ${ssE}${ssH('สำรองข้อมูล')}
     <div class="hint">สำรองลง Google Drive อัตโนมัติวันละครั้ง (โฟลเดอร์ ปลูกเงิน/สำรองข้อมูล)</div>
     <div class="row"><button class="btn" id="xExport">ส่งออกไฟล์ (.json)</button><label class="btn">นำเข้าไฟล์<input type="file" id="xFile" accept=".json,application/json" hidden></label><button class="btn" id="xRestore">กู้คืนจาก Google Drive</button></div>
-    <div class="hint" style="text-align:center;margin-top:8px">${CREDIT}</div>`);
+    ${ssE}<div class="hint" style="text-align:center;margin-top:8px">${CREDIT}</div>`);
+  $('#sheet').querySelectorAll('[data-ss]').forEach(d => d.ontoggle = () => d.open ? setOpen.add(d.dataset.ss) : setOpen.delete(d.dataset.ss));
   $('#sheet').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.edit.split(':'); editItem(k, id); });
   $('#sheet').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const cs = [...S().cats], i = cs.findIndex(c => c.id === b.dataset.up), kd = c => c.kind === 'daily';
     let j = i - 1; while (j >= 0 && kd(cs[j]) !== kd(cs[i])) j--; if (j < 0) return; [cs[i], cs[j]] = [cs[j], cs[i]]; putSet({ cats: cs }); draft = null; showSettings(); });
