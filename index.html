@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-21a">
+<meta name="app-ver" content="2026-12-21b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -347,6 +347,12 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 summary{display:flex;align-items:center;gap:8px}summary::after{content:'';margin:0 6px 0 auto;flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s}details[open]>summary::after{transform:rotate(45deg)}
 .more{margin-top:14px;padding:10px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);font-weight:700;line-height:1.5}
 .sset{border:1px solid var(--line);border-radius:16px;padding:8px 14px}.sset>summary{font-weight:700;font-size:21px;line-height:1.6}.ssb{display:flex;flex-direction:column;gap:10px;padding:8px 0 6px}
+/* วางแผนแบบเมนู */
+.pmenu{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.pm{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;background:#fff;box-shadow:0 3px 0 var(--edge);padding:10px 12px;font:inherit;text-align:left;cursor:pointer;min-height:70px}
+.pme{font-size:28px;line-height:1.2;flex:none}.pmt{display:block;font-weight:700;font-size:22px;line-height:1.45}.pm .meta{display:block;line-height:1.6}.pm>b{font-size:25px;white-space:nowrap;line-height:1.3}.pm>i{font-style:normal;color:var(--mute);font-size:24px}
+.pl .sugg{margin-bottom:6px}.pgh{margin-bottom:10px;gap:12px}.pgh .meta{text-align:right;flex:1;line-height:1.6}.pgh .btn{flex:none}
+body.hide-amt .pm .meta{filter:blur(7px)}
 </style>
 </head>
 <body>
@@ -603,13 +609,42 @@ function renderTabs() {
   $('#navPlus').onclick = () => { if (!(tab === 'wallet' && walletTab === 'cash')) walletM = thisYm(); quickSheet('all'); };
 }
 // เลือกก่อนว่าเงินไปไหน/มาจากไหน แล้วค่อยใส่ยอด
-const QUICK = { out: [['exp', '🛒', 'ซื้อของ'], ['bill', '🧾', 'จ่ายบิล'], ['card', '💳', 'จ่ายบัตร'], ['debt', '🪨', 'จ่ายหนี้'], ['loan', '🤝', 'ให้ยืม'], ['sav', '🐷', 'ออมเงิน'], ['inv', '📈', 'ลงทุน']], in: [['inc', '💰', 'เงินเข้า'], ['loan', '🤝', 'คนคืนเงิน'], ['sav', '🐷', 'ถอนเงินเก็บ'], ['inv', '📈', 'ถอนพอร์ต'], ['debt', '🏧', 'กู้ / กดเงินสด']] };
+const QUICK = { out: [['exp', '🛒', 'ซื้อของ'], ['bill', '🧾', 'จ่ายบิล'], ['card', '💳', 'จ่ายบัตร'], ['debt', '🪨', 'จ่ายหนี้'], ['loan', '🤝', 'ให้ยืม'], ['sav', '🐷', 'ออมเงิน'], ['inv', '📈', 'ลงทุน']], in: [['salary', '💼', 'เงินเดือน'], ['tutor', '📒', 'สอนพิเศษ'], ['inc', '💰', 'รายได้อื่น'], ['loan', '🤝', 'คนคืนเงิน'], ['sav', '🐷', 'ถอนเงินเก็บ'], ['inv', '📈', 'ถอนพอร์ต'], ['debt', '🏧', 'กู้ / กดเงินสด']] };
 function quickSheet(mode) {
   const m = walletM; if (db.months[m]?.close) return toast(`${ymLabel(m)} ปิดเดือนแล้ว ยกเลิกการปิดก่อน`);
   const grid = (k, l) => `<div class="qg">${l.map(([t, e, n]) => `<button class="qb q${k}" data-qk="${k}:${t}"><span>${e}</span>${n}</button>`).join('')}</div>`;
   openSheet(`${shHead(mode === 'in' ? 'เงินเข้าจากไหน' : mode === 'out' ? 'จ่ายค่าอะไร' : 'บันทึกอะไร')}${m !== thisYm() ? `<div class="hint">บันทึกลงเดือน${ymLabel(m)}</div>` : ''}
-    ${mode !== 'in' ? `${mode === 'all' ? '<div class="qh">เงินออก</div>' : ''}${grid('out', [...QUICK.out, ['swipe', '🏷️', 'รูดบัตร']])}` : ''}${mode !== 'out' ? `${mode === 'all' ? '<div class="qh">เงินเข้า</div>' : ''}${grid('in', QUICK.in)}` : ''}`);
-  $('#sheet').querySelectorAll('[data-qk]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.qk.split(':'); t === 'swipe' ? cardTx() : walletPad(k === 'out' ? 'spend' : 'top', null, t, () => quickSheet(mode)); });
+    ${mode !== 'in' ? `${mode === 'all' ? '<div class="qh">เงินออก</div>' : ''}${grid('out', [...QUICK.out, ['swipe', '🏷️', 'รูดบัตร']])}` : ''}${mode !== 'out' ? `${mode === 'all' ? '<div class="qh">เงินเข้า</div>' : ''}${grid('in', QUICK.in.filter(x => x[0] !== 'tutor' || S().link?.tutor))}` : ''}`);
+  $('#sheet').querySelectorAll('[data-qk]').forEach(b => b.onclick = () => { const [k, t] = b.dataset.qk.split(':'); const bk = () => quickSheet(mode); t === 'swipe' ? cardTx() : t === 'salary' ? salaryPad(m, bk) : t === 'tutor' ? tutorSheet(m, bk) : walletPad(k === 'out' ? 'spend' : 'top', null, t, () => quickSheet(mode)); });
+}
+// เงินเดือน/สอนพิเศษที่บันทึกจากปุ่ม + ลงช่องเดียวกับหน้ารดน้ำ จึงไม่มีสองยอด
+function incSave(m, fn, msg) {
+  const st = storedDraft(m), md = structuredClone(db.months[m] || blankMonth(m)), had = new Set((md.tutor || []).map(o => o.iv).filter(Boolean)), n0 = md.tutor?.length || 0, s0 = md.inc?.salary; md.inc ||= {}; md.tutor ||= []; fn(md);
+  if (md.tutor.length) md.inc.tutor = r2(md.tutor.reduce((t, o) => t + (+o.a || 0), 0)); else delete md.inc.tutor;
+  md.done = true; md.savedAt = Date.now(); planUndo = null; if (draft?.m === m) draft = null;
+  if (st) { if (md.inc.salary !== s0) st.inc.salary = sv(md.inc.salary); (st.tutor ||= []).push(...md.tutor.slice(n0).filter(o => !had.has(o.iv) && !(o.iv && st.tutor.some(x => x.iv === o.iv))).map(o => ({ ...o, dt: o.d || '', a: sv(o.a) }))); localStorage.setItem(DRAFT_KEY, JSON.stringify({ m, base: md.savedAt, d: st })); }   // ร่างรดน้ำที่ค้างอยู่ ต้องได้ยอดใหม่ด้วย
+  putMonth(md); toast(`${msg} · เหลือใช้ได้ ${mny(flowOf(md).left)}`);
+}
+function salaryPad(m, back) {
+  const cur = +db.months[m]?.inc?.salary || 0, ref = prevDone(m), last = ref ? +db.months[ref].inc?.salary || 0 : 0, pl = +planOf(m)?.v?.salary || 0;
+  openPad({ title: 'เงินเดือน', types: ['inc'], typeName: {}, lockType: true, back, type: 'inc', pick: 'salary', amt: cur || '', note: '', date: '',
+    opts: { inc: [{ v: 'salary', ico: { icon: 'cash', color: '#2F8F5B' }, name: 'เงินเดือน' + ymLabel(m).split(' ')[0], sub: cur ? `บันทึกไว้แล้ว ${mny(cur)}` : 'ยังไม่ได้บันทึก', quick: [last ? ['เท่าเดือนก่อน', last] : 0, pl && pl !== last ? ['ตามแผน', pl] : 0].filter(Boolean) }] },
+    hint: () => cur ? 'ใส่ยอดใหม่เพื่อแก้ยอดเดิม ไม่ได้บวกเพิ่ม' : '', onSave: st => incSave(m, md => { md.inc.salary = r2(st.amt); }, 'เงินเดือนเข้าแล้ว') });
+}
+let tutM = null, tutBack = null;
+function tutorSheet(m, back) {
+  tutM = m; tutBack = back; planLoadExt(); const md = db.months[m], have = md?.tutor || [], paid = linksFor(m).tutor?.list || [], add = paid.filter(t => !have.some(x => x.iv === t.iv)), wait = planTutor(m).filter(t => t.st !== 'paid' && !t.late);
+  const row = (a, n, s0, v) => `<${a ? 'label' : 'div'} class="pl">${a}<span class="pn"><span style="display:block">${esc(n)}</span>${s0 ? `<span class="meta" style="display:block">${esc(s0)}</span>` : ''}</span><b class="num">${mny(v)}</b></${a ? 'label' : 'div'}>`;
+  openSheet(`<div class="row" id="tutSheet" ${cloud && !ext.students ? 'data-wait="1"' : ''}><button class="btn ghost" id="tuB" aria-label="กลับ">‹</button><h3 class="grow">เงินสอนพิเศษ</h3><button class="btn ghost" data-close>ปิด</button></div>
+    ${!ext.invoices ? `<div class="hint">${cloud ? 'กำลังโหลดจากแอปสอนพิเศษ…' : 'ล็อกอินก่อน จึงจะดึงจากแอปสอนพิเศษได้'}</div>` : add.length ? `<div class="psub">รับเงินแล้ว รอลงบัญชี</div><div>${add.map((t, i) => row(`<input type="checkbox" class="pck" data-tu="${i}" checked>`, t.n, 'รับเมื่อ ' + dShort(t.dt), +t.a)).join('')}</div><button class="bigbtn" id="tuOk"></button>` : `<div class="hint">ไม่มีเงินสอนพิเศษที่รอลงใน${ymLabel(m)}</div>`}
+    ${have.length ? `<div class="psub">ลงบัญชีแล้ว ${mny(r2(have.reduce((t, x) => t + (+x.a || 0), 0)))}</div><div>${have.map(x => row('', x.n || 'สอนพิเศษ', x.d ? dShort(x.d) : '', +x.a)).join('')}</div>` : ''}
+    ${wait.length ? `<div class="psub">ยังไม่ได้รับเงิน</div><div class="hint">กดรับเงินในแอปสอนพิเศษก่อน แล้วรายการจะขึ้นให้ลงที่นี่</div><div>${wait.map(t => row('', t.n, t.sub, +t.a)).join('')}</div>` : ''}
+    <button class="btn" id="tuM">+ ใส่เอง (ไม่อยู่ในแอปสอนพิเศษ)</button>`);
+  const sh = $('#sheet'), pick = () => [...sh.querySelectorAll('[data-tu]:checked')].map(c => add[+c.dataset.tu]); $('#tuB').onclick = () => back ? back() : closeSheet();
+  if ($('#tuOk')) { const upd = () => { const l = pick(); $('#tuOk').disabled = !l.length; $('#tuOk').textContent = l.length ? `ลงเงินเข้า ${mny(r2(l.reduce((t, x) => t + +x.a, 0)))} บาท` : 'ยังไม่ได้เลือก'; }; sh.querySelectorAll('[data-tu]').forEach(c => c.onchange = () => { delete $('#tutSheet').dataset.wait; upd(); }); upd();
+    $('#tuOk').onclick = () => { const l = pick(); closeSheet(); incSave(m, x => l.forEach(t => { if (!x.tutor.some(y => y.iv === t.iv)) x.tutor.push({ n: t.n, d: t.dt, a: r2(t.a), iv: t.iv, slip: null, sf: t.sf }); }), 'เงินสอนพิเศษเข้าแล้ว'); }; }
+  $('#tuM').onclick = () => openPad({ title: 'เงินสอนพิเศษ', types: ['inc'], typeName: {}, lockType: true, back: () => tutorSheet(m, back), type: 'inc', pick: 'x', amt: '', note: '', date: todayISO().startsWith(m) ? todayISO() : m + '-01', alwaysDate: true, alwaysNote: true,
+    opts: { inc: [{ v: 'x', ico: { icon: 'cash', color: '#2F8F5B' }, name: 'สอนพิเศษ', sub: 'ใช้กับเงินที่ไม่ได้ออกใบในแอปสอนพิเศษ', note: 'ชื่อนักเรียน', req: true }] }, hint: () => '', onSave: st => incSave(m, x => x.tutor.push({ n: st.note.trim(), d: st.date, a: r2(st.amt), iv: null, slip: null, sf: null }), 'เงินสอนพิเศษเข้าแล้ว') });
 }
 // สิ่งที่ควรทำตอนนี้ รวมไว้ที่เดียวบนหน้าแรก
 function todoHTML() {
@@ -632,7 +667,7 @@ function homeMonthHTML() {
 let homeMore = false; try { homeMore = localStorage.getItem('plook-more') === '1'; } catch (e) {}
 const setOpen = new Set();
 const ssH = t => `<details class="sset" data-ss="${esc(t)}" ${setOpen.has(t) ? 'open' : ''}><summary>${t}</summary><div class="ssb">`, ssE = '</div></details>';
-function go(t) { tab = t; localStorage.setItem('plook-tab', t); if (t === 'water' && !draft) draft = makeDraft(suggestMonth()); render(); $('#view').scrollTo(0, 0); }
+function go(t) { if (t === 'plan') planG = ''; tab = t; localStorage.setItem('plook-tab', t); if (t === 'water' && !draft) draft = makeDraft(suggestMonth()); render(); $('#view').scrollTo(0, 0); }
 
 let pendingRender = false;
 function render() {
@@ -1142,7 +1177,7 @@ function planEdit(m, fn, quiet) {
 let planExtOn = false;
 function planLoadExt() {
   if (planExtOn || !cloud || !S().link?.tutor) return; planExtOn = true;
-  const { fs, fsdb, uid: u } = cloud, sub = (ref, k, f) => fs.onSnapshot(ref, snap => { ext[k] = f(snap); if (tab === 'plan') render(); }, () => {});
+  const { fs, fsdb, uid: u } = cloud, sub = (ref, k, f) => fs.onSnapshot(ref, snap => { ext[k] = f(snap); if (tab === 'plan') render(); if ($('#dlg').open && $('#tutSheet')?.dataset.wait) tutorSheet(tutM, tutBack); }, () => {});
   const all = snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); return o; };
   sub(fs.collection(fsdb, 'users', u, 'students'), 'students', all);
   sub(fs.collection(fsdb, 'users', u, 'sessions'), 'sessions', all);
@@ -1195,7 +1230,6 @@ function planSlots(m) {
   o.debt = live(set.debts).map(x => ({ x, b: debtAt(x, pm).bal })).filter(y => y.b > 0).map(({ x, b }) => ({ k: 'debt:' + x.id, n: x.name, ico: x, sub: 'คงเหลือ ' + money(b), def: +x.payment || 0 }));
   return o;
 }
-const PLAN_G = [['exp', 'บิลรายเดือน', 'exp'], ['day', 'ใช้จ่ายระหว่างเดือน', 'exp'], ['inv', 'ลงทุน', 'inv'], ['sav', 'เงินเก็บ', 'sav'], ['debt', 'ใช้หนี้', 'debt']];
 const planBar = f => { const b = Math.max(f.inc, f.out, 1); return [['exp', 'var(--exp)'], ['day', '#e6bd68'], ['inv', 'var(--inv)'], ['sav', 'var(--sav)'], ['debt', 'var(--debt)']].map(([k, c]) => f[k] > 0 ? `<span style="width:${f[k] / b * 100}%;background:${c}"></span>` : '').join(''); };
 const planNote = f => !f.inc && !f.out ? 'เริ่มจากใส่เงินเข้า แล้วแบ่งไปแต่ละส่วน' : f.left < 0 ? `<span class="neg">แผนเกินเงินเข้า ${mny(-f.left)} บาท ลองลดบางรายการ</span>` : f.left > 0 ? `ยังไม่ได้จัดสรร ${mny(f.left)} บาท` : 'จัดสรรครบพอดี ✓';
 function planRow(r, m, p, ref) {
@@ -1211,44 +1245,60 @@ function planStat(m) {
 function planSave() {
   document.activeElement?.blur?.(); planEdit(planM, () => {}, true); render(); toast(`บันทึกแผน${ymLabel(planM)}แล้ว ✓`);
 }
+// หน้าวางแผน: หน้ารวมเป็นเมนู (planG = '') แตะแต่ละหมวดเพื่อใส่ตัวเลข (planG = รหัสหมวด)
+let planG = '';
+const PLAN_MENU = [['inc', '💰', 'เงินเข้า', 'inc'], ['exp', '🧾', 'บิลรายเดือน', 'exp'], ['card', '💳', 'บัตรเครดิต', 'exp'], ['day', '🛒', 'ใช้จ่ายระหว่างเดือน', 'exp'], ['debt', '🪨', 'ใช้หนี้', 'debt'], ['sav', '🐷', 'เงินเก็บ', 'sav'], ['inv', '📈', 'ลงทุน', 'inv']];
+function planGroups(m) { const sl = planSlots(m), lk = r => linkedCat(r.k.slice(4)); return { ...sl, exp: sl.exp.filter(r => !lk(r)), card: sl.exp.filter(lk) }; }
+const planSum = (p, rows) => r2(rows.reduce((t, x) => t + (+p.v[x.k] || 0), 0));
+const planMenu = G => PLAN_MENU.filter(([k]) => k === 'inc' || G[k]?.length);
+function planOpen(k) { planG = k; render(); $('#view').scrollTo(0, 0); }
 function planHTML() {
-  const m = planM ||= planDefaultM(), raw = planOf(m), p = raw || planBlank(), f = planCalc(m, p), ref = planRef(m), sl = planSlots(m), tut = planTutRows(m, p), carry = carryOf(m);
-  const empty = !Object.keys(p.v).length && !p.other.length;
+  const m = planM ||= planDefaultM(), raw = planOf(m), p = raw || planBlank(), f = planCalc(m, p), ref = planRef(m), G = planGroups(m), menu = planMenu(G);
+  if (planG && !menu.some(x => x[0] === planG)) planG = '';
+  const leftB = k => `<b class="num" data-pt="${k}" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${mny(f.left)}</b>`;
+  if (planG) return planGroupHTML(m, p, f, ref, G, menu, leftB);
+  const empty = !Object.keys(p.v).length && !p.other.length, tut = planTutRows(m, p);
   let h = `<div id="planRoot"><div class="monthpick"><button data-plm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-plm="1" aria-label="เดือนถัดไป">›</button></div>
     <div class="prefill" data-pt="stat">${planStat(m)}</div>`;
   if (planUndo && planUndo.m === m && db.months[m]?.savedAt === planUndo.at) h += `<div class="banner"><div class="t">ส่งแผนเข้าข้อมูลจริงแล้ว</div><button class="btn sm" data-act="plan-undo">เลิกทำ</button></div>`;
-  h += `<div class="card wcard"><div class="meta">เหลือตามแผน</div><div class="wbig num ${f.left < 0 ? 'neg' : ''}" data-pt="left">${mny(f.left)}</div>
-    <div class="flowbar" data-pt="bar">${planBar(f)}</div>
-    <div class="g3"><div><span>เงินเข้า</span><b class="num" style="color:var(--inc-t)" data-pt="inc">${money(f.inc)}</b></div><div><span>ใช้จ่าย + หนี้</span><b class="num" style="color:var(--exp-t)" data-pt="use">${money(f.exp + f.day + f.debt)}</b></div><div><span>ออม + ลงทุน</span><b class="num" style="color:var(--inv-t)" data-pt="grow">${money(f.inv + f.sav)}</b></div></div>
-    <div class="hint" data-pt="note" style="margin-top:6px">${planNote(f)}</div></div>`;
-  if (empty && ref) h += `<div class="banner" style="margin-top:12px"><div class="t"><b>ตั้งต้นจากยอดจริงเดือน${ymLabel(ref).split(' ')[0]}</b><div class="hint">ใส่ให้ทุกช่อง แล้วค่อยแก้</div></div><button class="btn primary sm" data-act="plan-copy">ใส่ให้</button></div>`;
-  // เงินเข้า
-  h += `<div class="step" style="${tyStyle('inc')};margin-top:12px"><h3><span class="dot" style="background:var(--c)"></span>เงินเข้า<span class="tot num" style="color:var(--ct)" data-pt="g-inc">${money(f.inc)}</span></h3>`;
-  if (carry) h += `<div class="pl"><span class="pe">↪️</span><div class="pn">ยกมาจากเดือนก่อน</div><b class="num">${mny(carry)}</b></div>`;
-  h += planRow({ k: 'salary', n: 'เงินเดือน', e: '💼' }, m, p, ref);
-  if (S().link?.tutor) {
-    h += `<div class="psub">📒 สอนพิเศษ <span class="meta">จากแอปสอนพิเศษ</span></div>`;
-    h += tut.length ? tut.map(t => `<div class="pl ${t.on ? '' : 'poff'}"><input type="checkbox" class="pck" data-ptog="${esc(t.key)}" ${t.on ? 'checked' : ''} ${t.st === 'paid' ? 'disabled' : ''} aria-label="นับ ${esc(t.n)} ในแผน"><div class="pn"><div>${esc(t.n)}</div>${t.sub.split(' · ').map(x => `<div class="meta">${esc(x)}</div>`).join('')}</div>${t.st === 'paid' ? `<b class="num pos">✓ ${mny(t.amt)}</b>` : `<input class="in num" inputmode="decimal" autocomplete="off" data-ptut="${esc(t.key)}" value="${pFmt(t.amt)}" aria-label="ยอดที่คาดจาก ${esc(t.n)}">`}</div>`).join('') : `<div class="hint">${cloud && !ext.students ? 'กำลังโหลดรายชื่อนักเรียน…' : !cloud ? 'ล็อกอินก่อน จึงจะดึงรายชื่อนักเรียนได้' : 'ไม่มีรายการสำหรับเดือนนี้'}</div>`;
-  }
-  if (p.other.length) h += `<div class="psub">รายได้อื่น</div>`;
-  p.other.forEach(o => { h += `<div class="pl"><input class="in name" data-pon="${esc(o.id)}" value="${esc(o.n)}" placeholder="เช่น ค่าตรวจข้อสอบ" aria-label="ชื่อรายได้"><input class="in num" inputmode="decimal" autocomplete="off" data-poa="${esc(o.id)}" value="${pFmt(o.a)}" placeholder="0" aria-label="ยอดรายได้อื่น"><button class="x" data-pod="${esc(o.id)}" aria-label="ลบรายได้นี้">✕</button></div>`; });
-  h += `<button class="addin" data-act="plan-other">+ เพิ่มรายได้อื่น</button></div>`;
-  // ส่วนที่ต้องจ่าย/จัดสรร
-  for (const [g, t, c] of PLAN_G) { if (!sl[g].length) continue;
-    h += `<div class="step" style="${tyStyle(c)}"><h3><span class="dot" style="background:${g === 'day' ? '#e6bd68' : 'var(--c)'}"></span>${t}<span class="tot num" style="color:var(--ct)" data-pt="g-${g}">${money(f[g])}</span></h3>${g === 'day' ? '<div class="hint">ใช้เป็นงบเทียบในหน้า "ใช้จ่าย" ไม่ถูกลงเป็นรายจ่ายล่วงหน้า</div>' : ''}${sl[g].map(r => planRow(r, m, p, ref)).join('')}</div>`; }
+  h += `<div class="card wcard"><div class="meta">เหลือตามแผน</div><div class="wbig num ${f.left < 0 ? 'neg' : ''}">${mny(f.left)}</div>
+    <div class="flowbar">${planBar(f)}</div>
+    <div class="g3" style="grid-template-columns:1fr 1fr"><div><span>เงินเข้า</span><b class="num" style="color:var(--inc-t)">${money(f.inc)}</b></div><div><span>แบ่งไปแล้ว</span><b class="num" style="color:var(--exp-t)">${money(f.out)}</b></div></div>
+    ${f.left > 0 ? '' : `<div class="hint" style="margin-top:6px">${planNote(f)}</div>`}</div>`;
+  if (empty && ref) h += `<div class="banner" style="margin-top:12px"><div class="t"><b>ตั้งต้นจากยอดจริงเดือน${ymLabel(ref).split(' ')[0]}</b><div class="hint">ใส่ให้ทุกหมวด แล้วค่อยแก้</div></div><button class="btn primary sm" data-act="plan-copy">ใส่ให้</button></div>`;
+  const sub = k => {
+    if (k === 'inc') { const t = tut.filter(x => x.on).length; return [+p.v.salary ? 'เงินเดือน ' + money(p.v.salary) : 'ยังไม่ได้ใส่เงินเดือน', t ? `สอนพิเศษ ${t} คน` : '', p.other.length ? `อื่น ๆ ${p.other.length}` : ''].filter(Boolean).join(' · '); }
+    const n = G[k].filter(x => +p.v[x.k] > 0), wait = k === 'card' ? G[k].filter(x => x.def > 0 && p.v[x.k] == null) : [];
+    return wait.length ? `มีบิลรอใส่ ${wait.length} ใบ รวม ${money(wait.reduce((t, x) => t + x.def, 0))}` : n.length ? n.slice(0, 2).map(x => x.n).join(', ') + (n.length > 2 ? ` และอีก ${n.length - 2}` : '') : 'ยังไม่ได้ใส่'; };
+  h += `<div class="pmenu">${menu.map(([k, e, t, c]) => { const v = k === 'inc' ? f.inc : planSum(p, G[k]); return `<button class="pm" data-pg="${k}" style="${tyStyle(c)}"><span class="pme">${e}</span><span class="grow"><span class="pmt">${t}</span><span class="meta">${esc(sub(k))}</span></span><b class="num" style="color:${v ? 'var(--ct)' : 'var(--mute)'}">${money(v)}</b><i>›</i></button>`; }).join('')}</div>`;
   if (raw) h += `<div class="row" style="justify-content:center;margin:4px 0 16px"><button class="btn danger sm" data-act="plan-clear">ล้างแผนเดือนนี้</button></div>`;
-  h += `<div class="sumbar"><div class="c">เหลือตามแผน<b class="num" data-pt="left2" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${mny(f.left)}</b></div><button class="btn psave" data-act="plan-save">บันทึก</button><button class="btn" data-act="plan-send">ส่งเข้าจริง</button></div></div>`;
-  return h;
+  return h + `<div class="sumbar"><div class="c">เหลือตามแผน${leftB('left2')}</div><button class="btn psave" data-act="plan-save">บันทึก</button><button class="btn" data-act="plan-send">ส่งเข้าจริง</button></div></div>`;
+}
+function planGroupHTML(m, p, f, ref, G, menu, leftB) {
+  const i = menu.findIndex(x => x[0] === planG), [g, e, t, c] = menu[i], nx = menu[i + 1], carry = carryOf(m), sum = g === 'inc' ? f.inc : planSum(p, G[g]);
+  let h = `<div id="planRoot"><div class="row pgh"><button class="btn" data-pg="">‹ แผน${ymLabel(m).split(' ')[0]}</button><span class="meta">เก็บร่างให้อัตโนมัติ</span></div>
+    <div class="step" style="${tyStyle(c)}"><h3><span class="pme">${e}</span>${t}<span class="tot num" style="color:var(--ct)" data-pt="g-now">${money(sum)}</span></h3>`;
+  if (g === 'inc') {
+    if (carry) h += `<div class="pl"><span class="pe">↪️</span><div class="pn">ยกมาจากเดือนก่อน</div><b class="num">${mny(carry)}</b></div>`;
+    h += planRow({ k: 'salary', n: 'เงินเดือน', e: '💼' }, m, p, ref);
+    if (S().link?.tutor) { const tut = planTutRows(m, p);
+      h += `<div class="psub">📒 สอนพิเศษ <span class="meta">จากแอปสอนพิเศษ</span></div>`;
+      h += tut.length ? tut.map(x => `<div class="pl ${x.on ? '' : 'poff'}"><input type="checkbox" class="pck" data-ptog="${esc(x.key)}" ${x.on ? 'checked' : ''} ${x.st === 'paid' ? 'disabled' : ''} aria-label="นับ ${esc(x.n)} ในแผน"><div class="pn"><div>${esc(x.n)}</div>${x.sub.split(' · ').map(y => `<div class="meta">${esc(y)}</div>`).join('')}</div>${x.st === 'paid' ? `<b class="num pos">✓ ${mny(x.amt)}</b>` : `<input class="in num" inputmode="decimal" autocomplete="off" data-ptut="${esc(x.key)}" value="${pFmt(x.amt)}" aria-label="ยอดที่คาดจาก ${esc(x.n)}">`}</div>`).join('') : `<div class="hint">${cloud && !ext.students ? 'กำลังโหลดรายชื่อนักเรียน…' : !cloud ? 'ล็อกอินก่อน จึงจะดึงรายชื่อนักเรียนได้' : 'ไม่มีรายการสำหรับเดือนนี้'}</div>`; }
+    if (p.other.length) h += `<div class="psub">รายได้อื่น</div>`;
+    p.other.forEach(o => { h += `<div class="pl"><input class="in name" data-pon="${esc(o.id)}" value="${esc(o.n)}" placeholder="เช่น ค่าตรวจข้อสอบ" aria-label="ชื่อรายได้"><input class="in num" inputmode="decimal" autocomplete="off" data-poa="${esc(o.id)}" value="${pFmt(o.a)}" placeholder="0" aria-label="ยอดรายได้อื่น"><button class="x" data-pod="${esc(o.id)}" aria-label="ลบรายได้นี้">✕</button></div>`; });
+    h += `<button class="addin" data-act="plan-other">+ เพิ่มรายได้อื่น</button>`;
+  } else h += (g === 'day' ? '<div class="hint">ใช้เป็นงบเทียบในหน้า "ใช้จ่าย" ไม่ถูกลงเป็นรายจ่ายล่วงหน้า</div>' : '') + G[g].map(x => planRow(x, m, p, ref)).join('');
+  return h + `</div><div class="sumbar"><div class="c">เหลือตามแผน${leftB('left2')}</div><button class="btn psave" data-pg="">เสร็จ</button>${nx ? `<button class="btn" data-pg="${nx[0]}">ถัดไป ${nx[1]} ›</button>` : ''}</div></div>`;
 }
 // อัปเดตยอดรวมทันทีระหว่างพิมพ์
 function planLive(p) {
-  const f = planCalc(planM, p), put = (k, t) => { const e = $(`[data-pt="${k}"]`); if (e) e.innerHTML = t; return e; };
-  put('left', mny(f.left)).classList.toggle('neg', f.left < 0); put('left2', mny(f.left)).style.color = f.left < 0 ? '#ffb3a8' : '#bff0d2';
-  put('bar', planBar(f)); put('inc', money(f.inc)); put('use', money(f.exp + f.day + f.debt)); put('grow', money(f.inv + f.sav)); put('note', planNote(f));
-  ['inc', 'exp', 'day', 'inv', 'sav', 'debt'].forEach(g => put('g-' + g, money(f[g])));
+  const f = planCalc(planM, p), e = $('[data-pt="left2"]'), g = $('[data-pt="g-now"]');
+  if (e) { e.textContent = mny(f.left); e.style.color = f.left < 0 ? '#ffb3a8' : '#bff0d2'; }
+  if (g) g.textContent = money(planG === 'inc' ? f.inc : planSum(p, planGroups(planM)[planG] || []));
 }
 function planBind(v) {
   planLoadExt();
+  v.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { document.activeElement?.blur?.(); planOpen(b.dataset.pg); });
   v.querySelectorAll('[data-plm]').forEach(b => b.onclick = () => { planM = ymAdd(planM, +b.dataset.plm); render(); });
   const money_ = (sel, set) => v.querySelectorAll(sel).forEach(i => {
     i.onfocus = () => { i.value = i.value.replace(/,/g, ''); i.select(); };
