@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-20b">
+<meta name="app-ver" content="2026-12-20c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -720,18 +720,19 @@ function goalEta(net, target) {
 }
 
 /* ---------- เงินให้ยืม (คนอื่นยืมเงินเรา) ----------
-   ตั้งค่า loans: [{ id, name, amt, d, due, note, pays:[{ id, d, a }] }] · ยังไม่นับรวมในทรัพย์สินสุทธิ */
+   ตั้งค่า loans: [{ id, name, amt, d, due, note, pays:[{ id, d, a }], adds:[{ id, d, a, n }] }] · adds = ให้ยืมเพิ่มในรายการเดิม ยอดรวม = amt + adds · ยังไม่นับรวมในทรัพย์สินสุทธิ */
 let lendShowPaid = false;
 const loanPaid = x => (x.pays || []).reduce((t, p) => t + (+p.a || 0), 0);
-const loanRest = x => r2((+x.amt || 0) - loanPaid(x));
+const loanAmt = x => r2((+x.amt || 0) + (x.adds || []).reduce((t, p) => t + (+p.a || 0), 0));
+const loanRest = x => r2(loanAmt(x) - loanPaid(x));
 const dayDiff = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 864e5);
 const dFull = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${TH_MONTHS[m - 1]} ${String(y + 543).slice(2)}`; };
-function loanStats() { const all = S().loans || [], open = all.filter(x => loanRest(x) > 0).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), paid = all.filter(x => loanRest(x) <= 0); return { all, open, paid, rest: open.reduce((t, x) => t + loanRest(x), 0), lent: all.reduce((t, x) => t + (+x.amt || 0), 0) }; }
+function loanStats() { const all = S().loans || [], open = all.filter(x => loanRest(x) > 0).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), paid = all.filter(x => loanRest(x) <= 0); return { all, open, paid, rest: open.reduce((t, x) => t + loanRest(x), 0), lent: all.reduce((t, x) => t + loanAmt(x), 0) }; }
 function duePill(x) { if (!x.due) return ''; const n = dayDiff(x.due); return n < 0 ? `<span class="pill late">เลยกำหนด ${-n} วัน</span>` : n === 0 ? '<span class="pill today">วันนี้</span>' : n === 1 ? '<span class="pill tmr">พรุ่งนี้</span>' : n <= 7 ? `<span class="pill soon">อีก ${n} วัน</span>` : ''; }
 function loanCard(x) { const rest = loanRest(x), paid = loanPaid(x), done = rest <= 0;
   return `<button class="card loan ${done ? 'paid' : ''}" data-loan="${x.id}"><div class="lh"><span>🤝</span><span class="grow">${esc(x.name)}</span>${done ? '<span class="pill ok">คืนครบแล้ว</span>' : ''}<span class="meta">›</span></div>
-    <div class="lg"><span>ให้ยืม<b class="num">${mny(x.amt)}</b></span><span>${done ? 'รับคืนแล้ว' : 'เหลืออีก'}<b class="num" style="color:${done ? 'var(--inc-t)' : '#b7791a'}">${mny(done ? paid : rest)}</b></span></div>
-    ${done ? '' : `<div class="paybar"><span style="width:${Math.min(100, paid / (+x.amt || 1) * 100)}%"></span></div>`}
+    <div class="lg"><span>ให้ยืม${x.adds?.length ? ` ${x.adds.length + 1} ครั้ง` : ''}<b class="num">${mny(loanAmt(x))}</b></span><span>${done ? 'รับคืนแล้ว' : 'เหลืออีก'}<b class="num" style="color:${done ? 'var(--inc-t)' : '#b7791a'}">${mny(done ? paid : rest)}</b></span></div>
+    ${done ? '' : `<div class="paybar"><span style="width:${Math.min(100, paid / (loanAmt(x) || 1) * 100)}%"></span></div>`}
     <div class="lg"><span>${x.due ? `นัดคืน ${dFull(x.due)}` : 'ยังไม่ได้นัดวันคืน'} ${done ? '' : duePill(x)}</span>${x.d ? `<span>ยืมเมื่อ ${dFull(x.d)}</span>` : ''}</div>
     ${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</button>`; }
 function lendHTML() {
@@ -748,7 +749,7 @@ function loanEdit(id) {
   const x = id ? structuredClone((S().loans || []).find(i => i.id === id)) : { id: uid(), name: '', amt: '', d: todayISO(), due: '', note: '', pays: [] };
   openSheet(`<div class="row"><h3 class="grow">${id ? 'แก้ไข' : 'บันทึก'}เงินให้ยืม</h3><button class="btn ghost" data-close>ปิด</button></div>
     <label class="f">ชื่อผู้ยืม<input id="lName" value="${esc(x.name)}" placeholder="เช่น มานะ"></label>
-    <label class="f">ยอดที่ให้ยืม (บาท)<input id="lAmt" inputmode="decimal" value="${esc(x.amt)}"></label>
+    <label class="f">${x.adds?.length ? 'ยอดที่ให้ยืมครั้งแรก' : 'ยอดที่ให้ยืม'} (บาท)<input id="lAmt" inputmode="decimal" value="${esc(x.amt)}"></label>
     <div class="row"><label class="f grow">วันที่ให้ยืม<input id="lD" type="date" value="${esc(x.d || '')}"></label><label class="f grow">นัดคืน (ไม่ใส่ก็ได้)<input id="lDue" type="date" value="${esc(x.due || '')}"></label></div>
     <label class="f">บันทึกช่วยจำ (ไม่ใส่ก็ได้)<input id="lNote" value="${esc(x.note || '')}" placeholder="เช่น แบ่งคืน 3 งวด"></label>
     <button class="btn primary" id="lOk">บันทึก</button>`);
@@ -757,19 +758,34 @@ function loanEdit(id) {
     Object.assign(x, { name, amt, d: $('#lD').value, due: $('#lDue').value, note: $('#lNote').value.trim() });
     putLoans(l => id ? l.map(i => i.id === id ? x : i) : [...l, x]); toast('บันทึกแล้ว ✓'); id ? loanSheet(id) : closeSheet(); };
 }
+function loanMore(id) {
+  const x = (S().loans || []).find(i => i.id === id); if (!x) return;
+  openSheet(`<div class="row"><h3 class="grow">ให้ ${esc(x.name)} ยืมเพิ่ม</h3><button class="btn ghost" id="mBack">กลับ</button></div><div class="hint">ตอนนี้ค้างอยู่ ${mny(Math.max(0, loanRest(x)))} บาท</div>
+    <div class="row"><label class="f grow">ยอดที่ยืมเพิ่ม (บาท)<input id="mA" inputmode="decimal"></label><label class="f grow">วันที่<input id="mD" type="date" value="${todayISO()}"></label></div>
+    <label class="f">บันทึกช่วยจำ (ไม่ใส่ก็ได้)<input id="mN" placeholder="เช่น ค่าซ่อมรถ"></label><label class="f">นัดคืน (เปลี่ยนได้)<input id="mDue" type="date" value="${esc(x.due || '')}"></label>
+    <div class="hint" id="mH"></div><button class="bigbtn" id="mOk">บันทึก</button>`);
+  const val = () => numOrNull($('#mA').value.replace(/[,\s]/g, '')); $('#mBack').onclick = () => loanSheet(id);
+  $('#mA').oninput = () => { const v = val(); $('#mH').innerHTML = v > 0 ? `รวมค้าง <b>${mny(r2(loanRest(x) + v))}</b> บาท` : ''; };
+  $('#mOk').onclick = () => { const a = val(); if (!(a > 0)) return $('#mA').focus(); const p = { id: uid(), d: $('#mD').value || todayISO(), a: r2(a), n: $('#mN').value.trim() }, due = $('#mDue').value;
+    putLoans(l => { const y = l.find(i => i.id === id); (y.adds ||= []).push(p); y.due = due; }); toast('บันทึกแล้ว ✓'); loanSheet(id); };
+}
 function loanSheet(id) {
   const x = (S().loans || []).find(i => i.id === id); if (!x) return closeSheet();
   const rest = loanRest(x), pays = [...(x.pays || [])].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
   openSheet(`<div class="row"><h3 class="grow">🤝 ${esc(x.name)}</h3><button class="btn ghost" data-close>ปิด</button></div>
-    <div class="g3 wsum" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center"><div><span>ให้ยืม</span><b class="num">${mny(x.amt)}</b></div><div><span>รับคืนแล้ว</span><b class="num pos">${mny(loanPaid(x))}</b></div><div><span>เหลืออีก</span><b class="num" style="color:#b7791a">${mny(Math.max(0, rest))}</b></div></div>
+    <div class="g3 wsum" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center"><div><span>ให้ยืมรวม</span><b class="num">${mny(loanAmt(x))}</b></div><div><span>รับคืนแล้ว</span><b class="num pos">${mny(loanPaid(x))}</b></div><div><span>เหลืออีก</span><b class="num" style="color:#b7791a">${mny(Math.max(0, rest))}</b></div></div>
     <div class="hint">${x.due ? `นัดคืน ${dFull(x.due)}` : 'ยังไม่ได้นัดวันคืน'} ${rest > 0 ? duePill(x) : '<span class="pill ok">คืนครบแล้ว</span>'}${x.note ? ` · ${esc(x.note)}` : ''}</div>
     ${rest > 0 ? `<div class="card" style="box-shadow:none"><b>รับเงินคืน</b><div class="row" style="margin-top:4px"><label class="f grow">ยอดที่คืน (บาท)<input id="pA" inputmode="decimal" value="${rest}"></label><label class="f grow">วันที่<input id="pD" type="date" value="${todayISO()}"></label></div><button class="btn primary" id="pOk" style="width:100%;margin-top:8px">บันทึกการรับคืน</button></div>` : ''}
+    <button class="btn" id="lMore">+ ให้ยืมเพิ่ม</button>
+    ${x.adds?.length ? `<div><b>ประวัติการให้ยืม</b>${[...x.adds].sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(p => `<div class="payrow"><span class="meta" style="width:86px">${p.d ? dFull(p.d) : ''}</span><span class="grow">${esc(p.n || '')}</span><b class="num" style="color:#b7791a">${mny(p.a)}</b><button class="x" data-adel="${p.id}" aria-label="ลบการให้ยืมนี้">✕</button></div>`).join('')}<div class="payrow"><span class="meta" style="width:86px">${x.d ? dFull(x.d) : ''}</span><span class="grow">ครั้งแรก</span><b class="num" style="color:#b7791a">${mny(x.amt)}</b></div></div>` : ''}
     <div><b>ประวัติการคืน</b>${pays.length ? pays.map(p => `<div class="payrow"><span class="meta" style="width:86px">${p.d ? dFull(p.d) : ''}</span><span class="grow"></span><b class="num pos">+${mny(p.a)}</b><button class="x" data-pdel="${p.id}" aria-label="ลบ">✕</button></div>`).join('') : '<div class="hint">ยังไม่มีการคืน</div>'}</div>
     <div class="row"><button class="btn" id="lEdit">แก้ไขรายการ</button><button class="btn danger" id="lDel">ลบ</button></div>`);
   if ($('#pOk')) $('#pOk').onclick = () => { const a = numOrNull($('#pA').value.replace(/,/g, '')); if (!(a > 0)) return $('#pA').focus();
     if (a > rest && !confirm(`ยอดที่คืน (${mny(a)}) มากกว่ายอดคงเหลือ (${mny(rest)}) บันทึกต่อหรือไม่?`)) return;
     const d = $('#pD').value || todayISO(); putLoans(l => { const y = l.find(i => i.id === id); (y.pays ||= []).push({ id: uid(), d, a }); }); toast(a >= rest ? 'คืนครบแล้ว 🎉' : 'บันทึกการรับคืนแล้ว ✓'); loanSheet(id); };
   $('#sheet').querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { if (!confirm('ลบรายการรับคืนนี้?')) return; putLoans(l => { const y = l.find(i => i.id === id); y.pays = (y.pays || []).filter(p => p.id !== b.dataset.pdel); }); loanSheet(id); });
+  $('#lMore').onclick = () => loanMore(id);
+  $('#sheet').querySelectorAll('[data-adel]').forEach(b => b.onclick = () => { if (!confirm('ลบการให้ยืมครั้งนี้?')) return; putLoans(l => { const y = l.find(i => i.id === id); y.adds = (y.adds || []).filter(p => p.id !== b.dataset.adel); }); loanSheet(id); });
   $('#lEdit').onclick = () => loanEdit(id);
   $('#lDel').onclick = () => { if (!confirm(`ลบรายการเงินให้ยืมของ "${x.name}" พร้อมประวัติการคืนทั้งหมด?`)) return; putLoans(l => l.filter(i => i.id !== id)); closeSheet(); };
 }
