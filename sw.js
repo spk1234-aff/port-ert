@@ -1,4 +1,4 @@
-const CACHE = 'plook-v18';
+const CACHE = 'plook-v19';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/sarabun-th-400.ttf', 'fonts/sarabun-th-700.ttf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
