@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-20d">
+<meta name="app-ver" content="2026-12-20e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -313,6 +313,8 @@ nav.tabs button{line-height:1.4;gap:0}
 .rs{border-top:1px solid #e6efe9;padding-top:8px}.rs .row{flex-wrap:nowrap}.rs select.in{flex:1 1 0;min-width:0;width:auto;text-align:left;min-height:46px;font-size:19px;padding:4px 8px}.rs .in.num{width:124px;flex:none;min-height:46px}
 body.hide-amt .dcard .hint,body.hide-amt .dcard .copen,body.hide-amt .rs .in.num:not(:focus),body.hide-amt #pbud:not(:focus){filter:blur(7px)}
 .dcard .nm,.cardbox .nm{line-height:1.6}.dcard .meta,.pl .pn .meta,.lr .lt .meta{line-height:1.85}
+.prefill div{line-height:1.85}.sumbar .psave{margin-left:auto}
+.sumbar .psave{background:#fff;color:var(--g2)}
 .cfr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 0}.cfr .wbar{height:12px;margin:0}.cfr b{min-width:64px;text-align:right}
 label.f select{width:100%}
 .hint,.empty,.banner .t{line-height:1.75}
@@ -1057,9 +1059,10 @@ function planDefaultM() { const n = thisYm(); return db.months[n]?.done || +toda
 // แก้แผนโดยไม่วาดหน้าใหม่ขณะพิมพ์ (quiet) ช่องที่กำลังพิมพ์จึงไม่หลุด
 function planEdit(m, fn, quiet) {
   debtUndo = null;
-  const plans = structuredClone(S().plans || {}), p = { ...planBlank(), ...(plans[m] || {}) }; fn(p); plans[m] = p;
+  const plans = structuredClone(S().plans || {}), p = { ...planBlank(), ...(plans[m] || {}) }; fn(p); p.at = Date.now(); plans[m] = p;
   if (!quiet) return putSet({ plans });
   db.set = { ...db.set, plans }; planLast = planHTML(); saveSnapshot();
+  if (m === planM) { const e = $('[data-pt="stat"]'); if (e) e.innerHTML = planStat(m); }
   if (cloud) cloud.fs.setDoc(cloud.fs.doc(cloud.fsdb, 'users', cloud.uid, 'meta', SET_DOC), JSON.parse(JSON.stringify(db.set))).catch(e => toast('ซิงก์ไม่สำเร็จ: ' + e.code));
 }
 // นักเรียนและคาบจากแอปสอนพิเศษ: โหลดเมื่อเปิดหน้านี้ครั้งแรกเท่านั้น
@@ -1127,11 +1130,19 @@ function planRow(r, m, p, ref) {
   const meta = [r.sub, real ? (r.k.startsWith('day:') ? 'ใช้จริงแล้ว ' : 'บันทึกจริง ') + mny(real) : ''].filter(Boolean).join(' · ');
   return `<div class="pl">${r.ico ? icoHTML(r.ico, 1) : `<span class="pe">${esc(r.e || '')}</span>`}<div class="pn"><div>${esc(r.n)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${r.sugs ? r.sugs.map(([t, v]) => `<button class="sugg" data-psug="${esc(r.k)}" data-v="${v}">${t} ${mny(v)}</button>`).join(' ') : sug ? `<button class="sugg" data-psug="${esc(r.k)}" data-v="${sug}">${last ? mShort(ref) : 'งวดละ'} ${mny(sug)}</button>` : ''}</div><input class="in num" inputmode="decimal" autocomplete="off" data-pk="${esc(r.k)}" value="${pFmt(p.v[r.k])}" placeholder="0" aria-label="แผน ${esc(r.n)}"></div>`;
 }
+// สถานะแผน: บันทึกล่าสุดเมื่อไร และส่งเข้าข้อมูลจริงหรือยัง
+function planStat(m) {
+  const p = planOf(m), d = p?.at ? new Date(p.at) : null, iso = d && `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `<div>${p?.sentAt ? `✓ ส่งเข้าข้อมูลจริงล่าสุด ${dShort(p.sentAt)}` : 'ฉบับร่าง · ยังไม่กระทบข้อมูลจริง'}</div>${d ? `<div>บันทึกแผนล่าสุด ${iso === todayISO() ? 'วันนี้' : dShort(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())} น.</div>` : ''}`;
+}
+function planSave() {
+  document.activeElement?.blur?.(); planEdit(planM, () => {}, true); render(); toast(`บันทึกแผน${ymLabel(planM)}แล้ว ✓`);
+}
 function planHTML() {
   const m = planM ||= planDefaultM(), raw = planOf(m), p = raw || planBlank(), f = planCalc(m, p), ref = planRef(m), sl = planSlots(m), tut = planTutRows(m, p), carry = carryOf(m);
   const empty = !Object.keys(p.v).length && !p.other.length;
   let h = `<div id="planRoot"><div class="monthpick"><button data-plm="-1" aria-label="เดือนก่อน">‹</button><div class="m">${ymLabel(m)}</div><button data-plm="1" aria-label="เดือนถัดไป">›</button></div>
-    <div class="prefill">${p.sentAt ? `✓ ส่งเข้าข้อมูลจริงล่าสุด ${dShort(p.sentAt)}` : 'ฉบับร่าง · ยังไม่กระทบข้อมูลจริง'}</div>`;
+    <div class="prefill" data-pt="stat">${planStat(m)}</div>`;
   if (planUndo && planUndo.m === m && db.months[m]?.savedAt === planUndo.at) h += `<div class="banner"><div class="t">ส่งแผนเข้าข้อมูลจริงแล้ว</div><button class="btn sm" data-act="plan-undo">เลิกทำ</button></div>`;
   h += `<div class="card wcard"><div class="meta">เหลือตามแผน</div><div class="wbig num ${f.left < 0 ? 'neg' : ''}" data-pt="left">${mny(f.left)}</div>
     <div class="flowbar" data-pt="bar">${planBar(f)}</div>
@@ -1153,7 +1164,7 @@ function planHTML() {
   for (const [g, t, c] of PLAN_G) { if (!sl[g].length) continue;
     h += `<div class="step" style="${tyStyle(c)}"><h3><span class="dot" style="background:${g === 'day' ? '#e6bd68' : 'var(--c)'}"></span>${t}<span class="tot num" style="color:var(--ct)" data-pt="g-${g}">${money(f[g])}</span></h3>${g === 'day' ? '<div class="hint">ใช้เป็นงบเทียบในหน้า "ใช้จ่าย" ไม่ถูกลงเป็นรายจ่ายล่วงหน้า</div>' : ''}${sl[g].map(r => planRow(r, m, p, ref)).join('')}</div>`; }
   if (raw) h += `<div class="row" style="justify-content:center;margin:4px 0 16px"><button class="btn danger sm" data-act="plan-clear">ล้างแผนเดือนนี้</button></div>`;
-  h += `<div class="sumbar"><div class="c">เหลือตามแผน<b class="num" data-pt="left2" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${mny(f.left)}</b></div><button class="btn" data-act="plan-send">ส่งเข้าข้อมูลจริง</button></div></div>`;
+  h += `<div class="sumbar"><div class="c">เหลือตามแผน<b class="num" data-pt="left2" style="color:${f.left < 0 ? '#ffb3a8' : '#bff0d2'}">${mny(f.left)}</b></div><button class="btn psave" data-act="plan-save">บันทึก</button><button class="btn" data-act="plan-send">ส่งเข้าจริง</button></div></div>`;
   return h;
 }
 // อัปเดตยอดรวมทันทีระหว่างพิมพ์
@@ -1860,6 +1871,7 @@ const ACT = {
   'plan-copy': () => planCopy(),
   'plan-other': () => { const id = uid(); planEdit(planM, p => { p.other.push({ id, n: '', a: '' }); }); $(`[data-pon="${id}"]`)?.focus(); },
   'plan-send': () => { document.activeElement?.blur?.(); planSendSheet(); },
+  'plan-save': () => planSave(),
   'plan-undo': () => planUndoSend(),
   'plan-clear': () => planClearSheet(),
   'go-water': () => { draft = makeDraft(suggestMonth()); go('water'); },
