@@ -1771,13 +1771,13 @@ function walletHTML() {
   else h += `<div class="g2"><button class="bigbtn" data-act="w-spend">− จ่าย</button><button class="bigbtn alt" data-act="w-top">+ เงินเข้า</button></div>`;
   h += planBudgetHTML(m, X);
   // ยอดตามหมวด
-  const cats = Object.entries(X.cat).sort((a, b) => b[1] - a[1]);
+  const CU = cardUseCat(m), cats = [...new Set([...Object.keys(X.cat), ...Object.keys(CU)])].map(id => [id, r2((X.cat[id] || 0) + (CU[id] || 0)), CU[id] || 0]).sort((a, b) => b[1] - a[1]);
   const outs = outSum(md);
-  if (cats.length || outs.length) h += `<div class="chips" style="margin:10px 0 0">${cats.map(([id, v]) => `<span class="chip" style="cursor:default">${esc(catName(id))} <b class="num">${money(v)}</b></span>`).join('')}${outs.map(([t, v]) => `<span class="chip" style="cursor:default">${t} <b class="num">${money(v)}</b></span>`).join('')}</div>`;
-  const items = [...(md?.w || [])].sort((a, b) => (b.d || '').localeCompare(a.d || '') || 0);
-  h += `<div class="step" style="margin-top:12px"><h3>รายการเดือนนี้<span class="tot meta">${items.length} รายการ</span></h3>${items.length ? items.map(e => rowHTML({ id: e.id, ico: e.k === 's' ? null : itemIco(e.c), name: itemLabel(e), sub: [e.d ? dShort(e.d) : '', e.k === 's' && cardCat(e.c) ? 'จ่ายบิลบัตร' : '', e.c === 'inc' ? '' : e.n, e.c.startsWith('debt:') ? (e.k === 'o' ? 'ยอดหนี้ลดลง' : 'ยอดหนี้เพิ่มขึ้น') : '', e.via ? 'จ่ายด้วย ' + (S().debts.find(x => x.id === String(e.via).slice(5))?.name || 'หนี้') + ' · ยอดหนี้เพิ่มขึ้น' : ''].filter(Boolean).join(' · '), a: e.a, neg: e.k !== 't', fixed: closed }, 0, 'w')).join('') : '<div class="hint">ยังไม่มีรายการ กด − จ่าย เมื่อใช้เงิน</div>'}</div>`;
-  const ctx = cardsAll().flatMap(c => txIn(c, m).filter(x => !x.t.w).map(x => ({ c, ...x }))).sort((a, b) => b.d.localeCompare(a.d));
-  if (ctx.length) h += `<div class="step"><h3>จ่ายด้วยบัตร / สินเชื่อ<span class="tot num meta">${money(ctx.reduce((t, x) => t + +x.t.a, 0))}</span></h3><div class="hint">ไม่หักงบเดือนนี้ ไปหักตอนจ่ายบิลบัตร</div>${ctx.map(({ c, t, d, i }) => rowHTML({ id: t.id, ico: c, name: t.n || CARD_T[c.type].act, sub: [dShort(d), c.name, t.rep ? 'ทุกเดือน' : '', txN(t) > 1 ? `ผ่อน ${txN(t)} งวด` : `บิล${ymShort(ymAdd(cardDueM(c, t.d), i))}`].filter(Boolean).join(' · '), a: t.a }, 0, 'ctx')).join('')}</div>`;
+  if (cats.length || outs.length) h += `<div class="chips" style="margin:10px 0 0">${cats.map(([id, v, cv]) => `<span class="chip" style="cursor:default">${id ? esc(catName(id)) : 'ไม่ระบุหมวด'} <b class="num">${money(v)}</b>${cv ? ` <span class="meta">(บัตร ${money(cv)})</span>` : ''}</span>`).join('')}${outs.map(([t, v]) => `<span class="chip" style="cursor:default">${t} <b class="num">${money(v)}</b></span>`).join('')}</div>`;
+  const cu = cardUse(m), wl = md?.w || [], items = [...wl.map(e => ({ d: e.d || '', e })), ...cu.map(x => ({ d: x.d, x }))].sort((a, b) => b.d.localeCompare(a.d));
+  const wRow = e => rowHTML({ id: e.id, ico: e.k === 's' ? null : itemIco(e.c), name: itemLabel(e), sub: [e.d ? dShort(e.d) : '', e.k === 's' && cardCat(e.c) ? 'จ่ายบิลบัตร' : '', e.c === 'inc' ? '' : e.n, e.c.startsWith('debt:') ? (e.k === 'o' ? 'ยอดหนี้ลดลง' : 'ยอดหนี้เพิ่มขึ้น') : '', e.via ? 'จ่ายด้วย ' + (S().debts.find(x => x.id === String(e.via).slice(5))?.name || 'หนี้') + ' · ยอดหนี้เพิ่มขึ้น' : ''].filter(Boolean).join(' · '), a: e.a, neg: e.k !== 't', fixed: closed }, 0, 'w');
+  const cRow = ({ c, t, d, i }) => rowHTML({ id: t.id, ico: c, name: (t.cat ? catName(t.cat) : t.n || CARD_T[c.type].act) + (t.cat && t.n && t.n !== catName(t.cat) ? ' · ' + t.n : ''), sub: [dShort(d), '💳 ' + c.name, txN(t) > 1 ? `ผ่อน ${txN(t)} งวด` : t.rep ? 'ทุกเดือน' : '', `ไม่หักงบ ไปจ่ายในบิล${ymShort(ymAdd(cardDueM(c, t.d), i))}`].filter(Boolean).join(' · '), a: t.a, neg: true }, 0, 'ctx');
+  h += `<div class="step" style="margin-top:12px"><h3>รายการเดือนนี้<span class="tot meta">${items.length} รายการ</span></h3>${items.length ? items.map(r => r.e ? wRow(r.e) : cRow(r.x)).join('') : '<div class="hint">ยังไม่มีรายการ กด − จ่าย เมื่อใช้เงิน</div>'}${cu.length ? `<div class="hint">💳 จ่ายด้วยบัตรเดือนนี้ ${money(cu.reduce((t, x) => t + +x.t.a, 0))} บาท ไม่หักงบเดือนนี้</div>` : ''}</div>`;
   if (!closed && md) h += `<button class="btn" data-act="w-close" style="width:100%;margin-top:4px;font-weight:700;color:var(--g2)">ปิดเดือน · จัดการเงินที่เหลือ</button>`;
   return h;
 }
@@ -1786,6 +1786,9 @@ function walletHTML() {
    ซื้อของ/บิล/จ่ายบัตร = { k:'s', c:หมวด } (จ่ายบัตรใช้หมวดบิลของบัตร) · ออม ลงทุน จ่ายหนี้ = { k:'o', c:'sav:|inv:|debt:' } · ให้ยืม = { k:'o', c:'loan:' } · รับคืน = { k:'t', c:'loan:' }
    รายการให้ยืมใช้ id เดียวกับรายการใน loans (adds/pays หรือ wid ของการยืมครั้งแรก) แก้หรือลบฝั่งไหนอีกฝั่งเปลี่ยนตาม */
 const cardPaid = (c, k) => r2((+(db.months[k]?.exp?.[c.cat]) || 0) + (wx(db.months[k]).cat[c.cat] || 0));
+// รายการที่จ่ายด้วยบัตรในเดือน m (ไม่รวมกดเงินสดเข้ากระป๋อง) และยอดตามหมวด
+const cardUse = m => cardsAll().flatMap(c => txIn(c, m).filter(x => !x.t.w).map(x => ({ c, ...x }))).sort((a, b) => b.d.localeCompare(a.d));
+const cardUseCat = m => cardUse(m).reduce((o, x) => { const k = x.t.cat || ''; o[k] = r2((o[k] || 0) + (+x.t.a || 0)); return o; }, {});
 const cardCat = cat => cardsAll().find(c => c.cat === cat);
 // จ่ายก่อนถึงบิลแรกที่เริ่มบันทึก: หักจากยอดตั้งต้น (pre = รุ่นของยอดตั้งต้น รีเซตแล้วไม่หักซ้ำ)
 const cardPre = c => monthKeys().filter(k => k < c.start).reduce((t, k) => t + (db.months[k].w || []).reduce((s, e) => s + (e.k === 's' && e.c === c.cat && e.pre === (c.ep || 0) + 1 ? +e.a || 0 : 0), 0), 0);
@@ -2024,6 +2027,7 @@ function showMonth(m) {
   if (md.w?.length || md.close) { h += `<tr class="tot"><td>👛 หน้าใช้จ่าย</td><td></td></tr>`; Object.entries(X.cat).forEach(([id, v]) => h += `<tr><td style="padding-left:28px">${esc(catName(id))}</td><td class="num">${money(v)}</td></tr>`);
     (md.w || []).filter(e => e.k !== 's').forEach(e => h += `<tr><td style="padding-left:28px" class="meta">${e.d ? dShort(e.d) + ' · ' : ''}${esc(itemLabel(e))}</td><td class="num meta">${e.k === 'o' ? '−' : '+'}${money(e.a)}</td></tr>`);
     if (md.close) h += `<tr><td style="padding-left:28px">ปิดเดือน: ลงพอร์ต/ฝาก/โปะหนี้</td><td class="num">${money(X.closeT)}</td></tr><tr><td style="padding-left:28px">ยกไปเดือนหน้า</td><td class="num">${money(md.close.carry)}</td></tr>`; }
+  { const cu = cardUse(m); if (cu.length) { h += `<tr class="tot"><td>💳 จ่ายด้วยบัตร <span class="meta">(ไม่หักงบเดือนนี้ ไปจ่ายตอนบิล)</span></td><td class="num">${money(cu.reduce((t, x) => t + +x.t.a, 0))}</td></tr>`; cu.forEach(({ c, t, d }) => h += `<tr><td style="padding-left:28px" class="meta">${dShort(d)} · ${esc(t.cat ? catName(t.cat) : t.n || CARD_T[c.type].act)}${t.cat && t.n && t.n !== catName(t.cat) ? ' · ' + esc(t.n) : ''} · ${esc(c.name)}</td><td class="num meta">${money(t.a)}</td></tr>`); } }
   if (f.hasIncome) h += `<tr class="tot"><td>${md.close ? 'ยกไปเดือนหน้า' : 'เหลือ'}</td><td class="num ${f.left < 0 ? 'neg' : 'pos'}">${money(f.left)}</td></tr>`;
   h += `</table>${md.slips?.length ? `<h2 style="margin:4px 0 0">🧾 สลิป ${md.slips.length} ใบ</h2>${slipRowsHTML(md.slips, false)}` : ''}${md.note ? `<div class="hint">📝 ${esc(md.note)}</div>` : ''}<button class="btn primary" data-editm="${m}">${md.done ? 'แก้ไขเดือนนี้' : 'รดน้ำเดือนนี้'}</button>`;
   openSheet(h);
