@@ -615,11 +615,11 @@ function donut(parts) {
   return `<div class="row" style="align-items:center;gap:16px"><svg viewBox="0 0 160 160" style="width:150px;flex:none">${g}</svg><div class="legend grow" style="grid-template-columns:1fr">${parts.filter(p => p.v > 0).map(p => `<div><i style="background:${p.color}"></i>${esc(p.name)}<b class="num">${pct(p.v, tot)}</b></div>`).join('')}</div></div>`;
 }
 /* ====================== หน้าจอ ====================== */
-let tab = localStorage.getItem('plook-tab') || 'home', portTab = 'inv', histYear = thisYm().slice(0, 4), chartRange = '12';
+let tab = (t => t && t !== 'plan' ? t : 'home')(localStorage.getItem('plook-tab')), portTab = 'inv', histYear = thisYm().slice(0, 4), chartRange = '12';
 /* ---------- เมนู: 4 กลุ่ม + ปุ่มบันทึกตรงกลาง ----------
    tab เดิม (home plan water wallet port lend hist) ยังใช้เหมือนเดิม เมนูล่างแค่จัดกลุ่ม หน้าในกลุ่มเดียวกันสลับด้วยแถบด้านบน */
 const NAV = { home: ['หน้าแรก', 'home'], month: ['เดือนนี้', 'wallet'], debt: ['หนี้', 'card'], asset: ['ทรัพย์สิน', 'port'] };
-const SEG = { month: [['plan', 'วางแผน'], ['water', 'รดน้ำ'], ['wallet:cash', 'ใช้จ่าย']], debt: [['port:debt', 'หนี้ทั้งหมด'], ['wallet:card', 'บัตร'], ['lend', 'ให้ยืม']], asset: [['port:inv', 'ลงทุน'], ['port:sav', 'เงินเก็บ'], ['hist', 'ย้อนหลัง'], ['port:year', 'รายปี']] };
+const SEG = { month: [['water', 'รดน้ำ'], ['wallet:cash', 'ใช้จ่าย']], debt: [['port:debt', 'หนี้ทั้งหมด'], ['wallet:card', 'บัตร'], ['lend', 'ให้ยืม']], asset: [['port:inv', 'ลงทุน'], ['port:sav', 'เงินเก็บ'], ['hist', 'ย้อนหลัง'], ['port:year', 'รายปี']] };
 const segKey = () => tab === 'wallet' ? 'wallet:' + walletTab : tab === 'port' ? 'port:' + portTab : tab;
 const navGroup = () => Object.keys(SEG).find(g => SEG[g].some(([k]) => k === segKey())) || 'home';
 const navLast = { month: 'wallet:cash', debt: 'port:debt', asset: 'port:inv' };
@@ -682,7 +682,7 @@ function todoHTML() {
   cardsLive().forEach(c => [now, nx].forEach(m => { const b = cardBill(c, m), d = cardDueDate(c, m), rest = r2(b.bill - b.real); if (!d || rest <= 0 || dayDiff(d) > 7) return; L.push(['💳', `จ่าย ${esc(c.name)} ${mny(rest)}`, `ภายใน ${dShort(d)} ${duePill({ due: d })}`, 'ดู', `data-act="todo-card" data-m="${m}"`]); }));
   const due = loanStats().open.filter(x => x.due && dayDiff(x.due) <= 1); due.slice(0, 3).forEach(x => L.push(['🤝', `${esc(x.name)} ถึงกำหนดคืนเงิน`, `${mny(loanRest(x))} บาท`, 'ดู', `data-loan="${x.id}"`]));
   if (day <= 10 && pm >= startYm() && db.months[pm]?.done && !db.months[pm].close && db.months[pm].w?.length) L.push(['📦', `ปิดเดือน${ymLabel(pm).split(' ')[0]}`, 'เลือกว่าเงินที่เหลือไปไหน', 'ทำ', `data-act="todo-close" data-m="${pm}"`]);
-  if (day >= 25 && !planOf(nx)) L.push(['📋', `วางแผนเดือน${ymLabel(nx).split(' ')[0]}`, 'ตั้งงบไว้ก่อนเริ่มเดือน', 'เริ่ม', `data-act="todo-plan" data-m="${nx}"`]);
+  if (PLAN_ON && day >= 25 && !planOf(nx)) L.push(['📋', `วางแผนเดือน${ymLabel(nx).split(' ')[0]}`, 'ตั้งงบไว้ก่อนเริ่มเดือน', 'เริ่ม', `data-act="todo-plan" data-m="${nx}"`]);
   return L.length ? `<div class="step todo"><h3>สิ่งที่ควรทำ<span class="tot meta">${L.length} เรื่อง</span></h3>${L.map(([e, t, s, b, a]) => `<div class="pl"><span class="pe">${e}</span><div class="pn"><div>${t}</div><div class="meta">${s}</div></div><button class="btn primary sm" ${a}>${b}</button></div>`).join('')}</div>` : '';
 }
 function homeMonthHTML() {
@@ -1203,7 +1203,8 @@ function portValSheet() {
    เก็บใน plook_settings: plans: { 'YYYY-MM': { v:{slot:ยอด}, tut:{key:{a,off}}, other:[{id,n,a}], sentAt } }
    slot: salary | exp:id | day:id | inv:id | sav:id:dep | debt:id · แผนแยกจากข้อมูลจริง จนกว่าจะกดส่ง */
 let planM = null, planLast = '', planUndo = null;
-const planOf = m => S().plans?.[m] || null;
+// เมนูวางแผนถูกเอาออก (ธ.ค. 2569): แผนเดิมยังเก็บใน plans แต่ไม่นำมาใช้คำนวณหรือแสดงที่ใด · จะเปิดใช้อีกให้คืน PLAN_ON และเมนูใน SEG
+const PLAN_ON = false, planOf = m => PLAN_ON ? S().plans?.[m] || null : null;
 const planBlank = () => ({ v: {}, tut: {}, other: [] });
 const pNum = s => { const t = String(s ?? '').replace(/[,\s]/g, ''); return t === '' || isNaN(+t) || +t < 0 ? null : r2(t); };
 const pFmt = v => v == null || v === '' ? '' : mny(v);
@@ -1446,7 +1447,7 @@ function cardBill(c, m) {
   for (let k = c.start, i = 0; k <= m && i < 600; k = ymAdd(k, 1), i++) {
     const items = cardItems(c, k), inst = r2(items.filter(x => x.n > 1).reduce((t, x) => t + x.a, 0)), neu = r2(items.filter(x => x.n === 1).reduce((t, x) => t + x.a, 0));
     const set = c.bills?.[k], calc = r2(carry + int + inst + neu), bill = set != null ? +set : calc, ins = Math.max(0, Math.min(inst, bill));
-    const real = cardPaid(c, k), plan = S().plans?.[k]?.v?.['exp:' + c.cat];
+    const real = cardPaid(c, k), plan = planOf(k)?.v?.['exp:' + c.cat];
     const min = bill <= 0 ? 0 : Math.min(bill, Math.ceil(ins + (bill - ins) * Math.min(100, +c.min || 0) / 100));
     out = { bill, inst, neu, carry: r2(carry), int: r2(int), min, real, items, plan, set: set != null, calc };
     const pay = real > 0 || k < now ? real : plan != null ? +plan : Math.max(0, bill), rest = r2(bill - pay);
@@ -1483,10 +1484,10 @@ function cardsHTML() {
       ${b.before ? `<div class="hint">เริ่มบันทึกบัตรนี้ตั้งแต่บิล${ymLabel(c.start)}</div>` : b.bill > 0 ? `<div class="hint">${[b.min ? `ขั้นต่ำ ${mny(b.min)}` : 'ยังไม่ได้ใส่ % ขั้นต่ำ', b.plan != null && !b.real ? `วางแผนจ่าย ${mny(b.plan)}` : '', b.set ? 'ตามใบแจ้งหนี้' : ''].filter(Boolean).join(' · ')}</div>` : '<div class="hint">ไม่มียอดที่ต้องจ่าย</div>'}
       ${+c.limit ? `<div class="wbar" style="height:10px;margin:6px 0 2px"><span style="width:${Math.max(0, Math.min(100, o / c.limit * 100))}%;background:${o > c.limit * .8 ? 'var(--red)' : 'var(--leaf)'}"></span></div><div class="hint">ใช้วงเงิน ${money(o)} / ${money(c.limit)}</div>` : ''}
       ${b.items.length || part.length || inc.length ? `<button class="copen" data-copen="${c.id}">${op ? '▾' : '›'} ในบิลนี้มีอะไรบ้าง (${b.items.length + part.length + inc.length})</button>${op ? part.map(([t, a]) => `<div class="nwrow"><span>${t}</span><b class="num">${mny(a)}</b></div>`).join('') + b.items.map(x => rowHTML({ id: x.t.id, name: x.t.n || CARD_T[c.type].act, sub: txSub(c, x), a: x.a }, 0, 'ctx')).join('') + (inc.length ? `<div class="psub">รวมอยู่ในยอดที่ใส่ไว้แล้ว</div>${inc.map(x => rowHTML({ id: x.t.id, name: x.t.n || CARD_T[c.type].act, sub: txSub(c, x), a: x.a }, 0, 'ctx')).join('')}` : '') + (b.set && r2(b.calc) !== r2(b.bill) ? `<div class="hint">รายการรวมได้ ${mny(b.calc)} แต่ใช้ยอดตามใบแจ้งหนี้ ${mny(b.bill)}</div>` : '') : ''}` : ''}
-      ${b.before ? '' : `<div class="row" style="margin-top:6px"><button class="btn primary grow" data-cpay="${c.id}" ${rest <= 0 ? 'disabled' : ''}>${m > now ? 'วางแผนจ่าย' : b.real ? 'จ่ายเพิ่ม' : 'จ่าย / วางแผน'}</button><button class="btn" data-cbill="${c.id}">ใส่ยอดใบแจ้งหนี้</button></div>`}<button class="copen" data-cuse="c:${c.id}">📋 รายการที่ใช้แต่ละเดือน ›</button></div>`; });
+      ${b.before ? '' : `<div class="row" style="margin-top:6px">${m > now ? '' : `<button class="btn primary grow" data-cpay="${c.id}" ${rest <= 0 ? 'disabled' : ''}>${b.real ? 'จ่ายเพิ่ม' : 'จ่ายบิล'}</button>`}<button class="btn ${m > now ? 'grow' : ''}" data-cbill="${c.id}">ใส่ยอดใบแจ้งหนี้</button></div>`}<button class="copen" data-cuse="c:${c.id}">📋 รายการที่ใช้แต่ละเดือน ›</button></div>`; });
   // ล่วงหน้า 6 เดือน
   const f0 = m > now ? m : now, fs = Array.from({ length: 6 }, (_, i) => ymAdd(f0, i)).map(k => ({ k, v: cardSum(k).bill })), mx = Math.max(1, ...fs.map(x => x.v));
-  h += `<div class="step"><h3>ยอดที่ต้องจ่ายล่วงหน้า</h3><div class="hint">จากรายการที่บันทึกไว้ เดือนที่ยังไม่วางแผนถือว่าจ่ายเต็ม</div>${fs.map(x => `<div class="cfr"><span>${ymShort(x.k)}</span><div class="wbar"><span style="width:${x.v / mx * 100}%;background:var(--exp)"></span></div><b class="num">${money(x.v)}</b></div>`).join('')}</div>`;
+  h += `<div class="step"><h3>ยอดที่ต้องจ่ายล่วงหน้า</h3><div class="hint">จากรายการที่บันทึกไว้ ถือว่าจ่ายเต็มทุกบิล</div>${fs.map(x => `<div class="cfr"><span>${ymShort(x.k)}</span><div class="wbar"><span style="width:${x.v / mx * 100}%;background:var(--exp)"></span></div><b class="num">${money(x.v)}</b></div>`).join('')}</div>`;
   const tx = cs.flatMap(c => txIn(c, m).map(x => ({ c, ...x }))).sort((a, b) => b.d.localeCompare(a.d));
   h += `<div class="step"><h3>รูด / กดใน${ymLabel(m).split(' ')[0]}<span class="tot num meta">${money(tx.reduce((t, x) => t + +x.t.a, 0))}</span></h3>${tx.length ? tx.map(({ c, t, d, i }) => { const due = ymAdd(cardDueM(c, t.d), i); return rowHTML({ id: t.id, ico: c, name: t.n || CARD_T[c.type].act, sub: [dShort(d), t.rep ? 'ทุกเดือน' : '', isOff(t, due) ? 'รวมในยอดที่ใส่ไว้แล้ว' : txN(t) > 1 ? `ผ่อน ${txN(t)} งวด งวดละ ${mny(txPer(t))} เริ่ม ${ymShort(due)}` : `จ่าย ${ymShort(due)}`].filter(Boolean).join(' · '), a: t.a }, 0, 'ctx'); }).join('') : '<div class="hint">ยังไม่มีรายการ</div>'}</div>`;
   return h;
@@ -1590,7 +1591,7 @@ function cardPay(id, m) {
     <div class="chips"><button class="chip" data-y="${due}">เต็ม ${mny(due)}</button>${mn && mn < due ? `<button class="chip" data-y="${mn}">ขั้นต่ำ ${mny(mn)}</button>` : ''}</div>
     <div class="hint" id="yH"></div>
     ${m <= now ? `<button class="bigbtn" id="yOk" ${closed ? 'disabled' : ''}>บันทึกว่าจ่ายแล้ว</button><div class="hint">${closed ? 'เดือนนี้ปิดแล้ว ยกเลิกการปิดเดือนก่อนจึงจะแก้ยอดจ่ายได้' : `หักจากเงินใช้จ่ายของ${ymLabel(m)} แก้หรือลบได้ในหน้าใช้จ่าย`}</div>` : ''}
-    ${m >= now ? `<button class="${m > now ? 'bigbtn' : 'btn'}" id="yPl">ใส่ในแผน${ymLabel(m)}</button>` : ''}`);
+    ${PLAN_ON && m >= now ? `<button class="${m > now ? 'bigbtn' : 'btn'}" id="yPl">ใส่ในแผน${ymLabel(m)}</button>` : ''}`);
   const sh = $('#sheet'), val = () => inNum('#yA');
   const upd = () => { const v = r2((val() ?? 0) + b.real), rest = r2(b.bill - v), it = rest > 0 ? r2(rest * (+c.rate || 0) / 1200) : 0; $('#yH').innerHTML = rest > 0 ? `เหลือค้าง ${mny(rest)} บาท${it ? ` ดอกเบี้ยเดือนถัดไปประมาณ ${mny(it)} บาท (ยอดจริงขึ้นกับวันที่รูดและวันที่จ่าย)` : ''}${v < b.min ? `<br><span class="neg">ต่ำกว่าขั้นต่ำ ${mny(b.min)} บาท</span>` : ''}` : rest < 0 ? `จ่ายเกินบิล ${mny(-rest)} บาท จะนำไปหักบิลเดือนถัดไป` : 'จ่ายครบ ไม่มียอดค้าง ✓'; };
   $('#yA').oninput = upd; upd(); sh.querySelectorAll('[data-y]').forEach(x => x.onclick = () => { $('#yA').value = x.dataset.y; upd(); });
@@ -1649,7 +1650,7 @@ function payoff(items, mode, budget) {
 let payMode = 'rate', debtArch = false;
 function payPlanHTML() {
   const L = payItems(); if (!L.length) return '';
-  const miss = L.filter(x => x.miss); let h = `<div class="step" style="margin-top:12px"><h3>แผนปลดหนี้</h3>`;
+  const miss = L.filter(x => x.miss); let h = `<div class="step" style="margin-top:12px"><h3>หนี้จะหมดเมื่อไร</h3>`;
   if (miss.length) return h + `<div class="hint">ใส่ข้อมูลให้ครบก่อน แอปจึงจะคำนวณได้ว่าหนี้หมดเมื่อไร</div>${miss.map(x => `<div class="nwrow"><span>${esc(x.n)}<span class="meta" style="display:block">ยังไม่มี${x.miss}</span></span><button class="btn sm" data-dedit="${x.edit}">เติม</button></div>`).join('')}</div>`;
   const base = payoff(L, 'min', 0), bud = +S().payBudget || 0, B = Math.max(bud, base.need), A = { rate: payoff(L, 'rate', B), small: payoff(L, 'small', B) }, cur = A[payMode];
   const line = (t, x) => `<div class="nwrow"><span>${t}<span class="meta" style="display:block">${x.never ? 'ไม่หมดภายใน 50 ปี' : `หมด ${ymLabel(x.end)} (อีก ${dur(x.n)})`}</span></span><span style="text-align:right;white-space:nowrap"><span class="meta" style="display:block">ดอกเบี้ยรวม</span><b class="num">${x.never ? '–' : money(x.int)}</b></span></div>`;
@@ -1658,7 +1659,6 @@ function payPlanHTML() {
     ${line('จ่ายขั้นต่ำไปเรื่อย ๆ', base)}${line('โปะก้อนดอกเบี้ยสูงก่อน', A.rate)}${line('โปะก้อนเล็กก่อน', A.small)}
     <div class="chips" style="margin-top:10px">${[['rate', 'ดอกเบี้ยสูงก่อน'], ['small', 'ก้อนเล็กก่อน']].map(([k, t]) => `<button class="chip ${payMode === k ? 'on' : ''}" data-pmode="${k}">${t}</button>`).join('')}</div>
     ${cur.done.length ? `<div class="psub">ลำดับที่หนี้จะหมด</div>${cur.done.map((x, i) => `<div class="nwrow"><span>${i + 1}. ${esc(x.n)}</span><span class="meta">${ymShort(x.m)}</span></div>`).join('')}` : ''}
-    <button class="btn primary" data-act="pay-plan" style="width:100%;margin-top:10px">ใส่ยอดจ่ายนี้ในแผน${ymLabel(ymAdd(thisYm(), 1))}</button>
     <div class="hint">เป็นค่าประมาณ ถือว่าไม่รูดหรือกู้เพิ่ม และดอกเบี้ยคงเดิม</div></div>`;
   return h;
 }
