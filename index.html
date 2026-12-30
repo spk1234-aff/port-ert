@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-31a">
+<meta name="app-ver" content="2026-12-31b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -358,6 +358,9 @@ body.hide-amt .pm .meta{filter:blur(7px)}
 #btnEye,#btnApps{display:none!important}
 .mleft{padding:14px 18px;margin-bottom:12px}.mio{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);line-height:1.5}.mio b{color:var(--text)}
 .mlist>.pl:first-child{border-top:0}
+.acts{display:grid;gap:10px;margin:12px 0}@media (min-width:700px){.acts{grid-template-columns:1fr 1fr}}
+.act4{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px;background:#fff}.act4 .ai{width:46px;height:46px;flex:none;border-radius:13px;background:#e3f4ea;display:grid;place-items:center;font-size:25px;line-height:1}
+.act4 .an{flex:1;min-width:0}.act4 .an b{display:block;font-size:23px;line-height:1.5}.act4 .meta{line-height:1.6}.act4 .paybtn{flex:none;min-width:84px}
 html.sgap{background:linear-gradient(var(--g),var(--g)) 0 0/100% 50% no-repeat #fff}html.sgap nav.tabs{padding-bottom:4px}html.sgap header{padding-top:calc(env(safe-area-inset-top) + 22px)}
 .mlist .pn>b{display:block;font-size:22px;line-height:1.5}.paybtn{min-width:78px;min-height:44px;font-size:21px;border-radius:14px}
 .qh{color:var(--mute);line-height:1.6;margin:10px 2px 4px}.qg2,.qg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qg3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -806,7 +809,7 @@ function homeHTML() {
       ${grow ? `<div class="hint num ${grow > 0 ? 'pos' : 'neg'}">${ref === now ? 'เดือนนี้' : ymLabel(ref).split(' ')[0]}${grow > 0 ? 'โตขึ้น' : 'ลดลง'} ${money(Math.abs(grow))}</div>` : ''}</div></div>`;
   // เงินเหลือเดือนนี้
   { const wm = db.months[now], f = flowOf(wm), v = f ? r2(wm.close ? f.left + wx(wm).closeT : f.left) : 0;
-    h += `<button class="hmoney" data-act="go-wallet"><span>เงินเหลือเดือน${ymLabel(now).split(' ')[0]}</span><b class="num">${mny(v)} <small>บาท</small></b><span class="hmf"><span>${!f || !f.income ? 'ยังไม่ได้ลงเงินเข้า' : wm.close ? 'ปิดเดือนแล้ว' : 'ดูหรือเพิ่มรายการของเดือน'}</span><b>เปิด ›</b></span></button>`; }
+    h += `<button class="hmoney" data-act="go-wallet"><span>เงินเหลือเดือน${ymLabel(now).split(' ')[0]}</span><b class="num">${mny(v)} <small>บาท</small></b><span class="hmf"><span>${!f || !f.income ? 'ยังไม่ได้ลงเงินเข้า' : wm.close ? 'ปิดเดือนแล้ว' : 'ดูหรือเพิ่มรายการของเดือน'}</span><b>เปิด ›</b></span></button>`; if (!wm?.close) h += actHTML(now); }
   // หนี้รวม (หนี้ที่ผ่อนเป็นงวด)
   const ds = live(set.debts), sumA = ds.reduce((t, d) => t + debtStart(d), 0), sumB = ds.reduce((t, d) => t + debtAt(d, now).bal, 0);
   if (ds.length && sumA > 1) {
@@ -1767,6 +1770,22 @@ function itemIco(c) { const [k, id] = String(c).split(':'), set = S(); return (k
 function itemLabel(e) { if (e.k === 's') return catName(e.c); if (e.k === 'o') { const x = itemIco(e.c), [k, id] = e.c.split(':'); return k === 'loan' ? '🤝 ให้ยืม · ' + loanName(id) : ({ sav: 'ออม · ', inv: 'ลงทุน · ' }[k] || 'จ่ายหนี้ · ') + (x?.name || '(ลบแล้ว)'); } return srcLabel(e.c, e.n);
 }
 let monthAll = false, monthTool = false;
+// การ์ดงาน 4 เรื่อง แบบหน้าแรกของ SPK Pro: ไอคอน ชื่อเรื่อง สถานะ และปุ่มเดียว · ใช้ทั้งหน้าแรกและหน้าเดือนนี้ ไม่แสดงรายการบิลเอง
+function moneyIn(md) { const f = flowOf(md); if (!f) return 0; const X = wx(md); return r2(f.income + X.top - X.inc - (md?.w || []).reduce((t, e) => t + (e.k === 's' && e.via ? +e.a || 0 : 0), 0)); }
+function actHTML(m) {
+  const md = db.months[m], set = S(), sum = ks => r2(ks.reduce((t, k) => t + (+planReal(m, k) || 0), 0)), inT = moneyIn(md), sal = +md?.inc?.salary || 0;
+  const day = sum(dayCats().map(c => 'exp:' + c.id)), pay = sum([...billCats().map(c => 'exp:' + c.id), ...live(set.debts).map(x => 'debt:' + x.id)]), sv = sum([...live(set.savings).map(x => `sav:${x.id}:dep`), ...live(set.assets).map(x => 'inv:' + x.id)]);
+  const row = (k, ic, t, sub, b) => `<div class="acard act4"><span class="ai" aria-hidden="true">${ic}</span><div class="an"><b>${t}</b><div class="meta num">${sub}</div></div><button class="btn primary paybtn" data-act="${k}" aria-label="${b} ${t}">${b}</button></div>`;
+  return `<div class="acts">${row('a-in', '💵', 'เงินเข้า', inT ? `${mny(inT)} บาท${sal ? '' : ' · ยังไม่ลงเงินเดือน'}` : 'ยังไม่ได้บันทึก', 'บันทึก')}${row('a-day', '🛒', 'ใช้จ่ายทั่วไป', day ? `ใช้ไป ${mny(day)} บาท` : 'ยังไม่ได้บันทึก', 'บันทึก')}${row('a-pay', '🧾', 'บิล บัตร หนี้', pay ? `จ่ายแล้ว ${mny(pay)} บาท` : 'ยังไม่ได้บันทึก', 'เลือก')}${row('a-save', '🌱', 'ออมและลงทุน', sv ? `เก็บแล้ว ${mny(sv)} บาท` : 'ยังไม่ได้บันทึก', 'เลือก')}</div>`;
+}
+function actGo(k) {
+  if (tab === 'home') walletM = thisYm(); const m = walletM; if (db.months[m]?.close) return toast(`${ymLabel(m)} ปิดเดือนแล้ว ยกเลิกการปิดก่อน`);
+  if (k === 'day') return walletPad('spend', null, 'exp', closeSheet);
+  if (k !== 'in') return pickSheet(k, closeSheet);
+  const bk = () => actGo('in'), row = (q, t, sub) => `<button class="qrow" data-in="${q}"><span class="grow"><b>${t}</b><span class="meta">${sub}</span></span><span class="qarr" aria-hidden="true">›</span></button>`, sal = +db.months[m]?.inc?.salary || 0;
+  openSheet(`${shHead('เงินเข้า')}<div class="qbox">${row('salary', 'เงินเดือน', sal ? `เดือนนี้บันทึกแล้ว ${mny(sal)}` : 'ยังไม่ได้บันทึก')}${S().link?.tutor ? row('tutor', 'เงินสอนพิเศษ', 'ดึงจากแอปสอนพิเศษ') : ''}${row('inc', 'รายได้อื่น', 'ใส่ยอดเอง')}</div>`);
+  $('#sheet').querySelectorAll('[data-in]').forEach(b => b.onclick = () => b.dataset.in === 'salary' ? salaryPad(m, bk) : b.dataset.in === 'tutor' ? tutorSheet(m, bk) : walletPad('top', null, 'inc', bk));
+}
 function walletHTML() {
   if (walletTab === 'card') return cardsHTML();
   const m = walletM, now = thisYm(), md = db.months[m], f = flowOf(md) || flowOf({ ...blankMonth(m) }), X = wx(md), closed = !!md?.close, set = S(); ensureDraft(m);
@@ -1777,7 +1796,6 @@ function walletHTML() {
   // เรื่องที่ต้องทำก่อน: แสดงเฉพาะตอนที่มี
   const A = [], al = (t, s, b, a) => A.push(`<div class="pl"><div class="pn"><b>${t}</b><div class="meta">${s}</div></div><button class="btn primary paybtn" ${a}>${b}</button></div>`), pm = ymAdd(m, -1), day = +todayISO().slice(8);
   if (!closed && m >= startYm()) {
-    if (!(+md?.inc?.salary) && m <= now) { const l = prevDone(m), v = l ? +db.months[l].inc?.salary || 0 : 0; al('เงินเดือน', v ? `เดือนก่อน ${mny(v)}` : 'ยังไม่ได้ลง', 'ลง', 'data-act="m-salary"'); }
     const td = tutorDiff(m); if (td) al('เงินสอนพิเศษ', [td.add.length ? `รับเพิ่ม ${td.add.length} รายการ ${mny(r2(td.add.reduce((t, x) => t + (+x.a || 0), 0)))}` : '', td.del.length ? `ยกเลิก ${td.del.length} รายการ` : ''].filter(Boolean).join(' · '), 'ลง', `data-act="tutor-sync" data-m="${m}"`);
   }
   if (m === now) {
@@ -1789,8 +1807,7 @@ function walletHTML() {
     h += `<div class="card"><b>ปิดเดือนแล้ว</b>${ln(c.inv, set.assets, 'ลงพอร์ต')}${ln(c.sav, set.savings, 'ฝาก')}${ln(c.debt, set.debts, 'โปะ')}
       <div class="nwrow"><span>ยกไป${ymLabel(ymAdd(m, 1))}</span><b class="num ${c.carry < 0 ? 'neg' : ''}">${mny(c.carry)}</b></div>
       <button class="btn sm" data-act="w-unclose" style="margin-top:6px">ยกเลิกการปิดเดือน (เพื่อแก้รายการ)</button></div>`; }
-  // บิล บัตร หนี้: ไม่แสดงรายการเอง ให้เลือกเองจากปุ่มนี้
-  if (!closed && m >= startYm()) h += `<div class="step mpick"><button class="qrow" data-act="m-pick"><span class="grow"><b>จ่ายบิล บัตร หรือหนี้</b><span class="meta">เลือกรายการที่จะจ่าย</span></span><span class="qarr" aria-hidden="true">›</span></button></div>`;
+  if (!closed && m >= startYm()) h += actHTML(m);
   // จ่ายแล้ว + เงินเข้า: รวมรายการที่เคยลงในหน้ารดน้ำ (data-slot) กับรายการจากปุ่ม + (data-w)
   const G = waterGroups(), cu = cardUse(m), wl = md?.w || [];
   const wRow = e => rowHTML({ id: e.id, ico: e.k === 's' ? null : itemIco(e.c), name: itemLabel(e), sub: [e.d ? dShort(e.d) : '', e.k === 's' && cardCat(e.c) ? 'จ่ายบิลบัตร' : '', e.c === 'inc' ? '' : e.n, e.c.startsWith('debt:') ? (e.k === 'o' ? debtRowTxt(e.c.slice(5), m, e.id) || 'ยอดหนี้ลดลง' : 'ยอดหนี้เพิ่มขึ้น') : '', e.via ? 'จ่ายด้วย ' + (set.debts.find(x => x.id === String(e.via).slice(5))?.name || 'หนี้') + ' · ยอดหนี้เพิ่มขึ้น' : ''].filter(Boolean).join(' · '), a: e.a, fixed: closed }, 0, 'w');
@@ -2110,7 +2127,7 @@ const ACT = {
   'plan-clear': () => planClearSheet(),
   'm-salary': () => salaryPad(walletM),
   'm-all': () => { monthAll = !monthAll; render(); },
-  'm-pick': () => pickSheet('pay', closeSheet),
+  'a-in': () => actGo('in'), 'a-day': () => actGo('day'), 'a-pay': () => actGo('pay'), 'a-save': () => actGo('save'),
   'w-tab': b => { walletTab = b.dataset.t; render(); },
   'go-card': () => { walletTab = 'card'; walletM = thisYm(); go('wallet'); },
   'debt-add': () => debtAddSheet(),
