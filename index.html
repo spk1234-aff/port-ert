@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-30a">
+<meta name="app-ver" content="2026-12-31a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -293,7 +293,7 @@ body.hide-amt .num:not(input),body.hide-amt .pl .in.num:not(:focus),body.hide-am
 /* ===== โครงหน้า: เลื่อนเฉพาะเนื้อหา หัวแอปและเมนูล่างอยู่กับที่ (กันแถบเบลอของ iOS ทับหัวแอป) ===== */
 @media screen{
 html{height:100%;overflow:hidden}
-body{position:fixed;inset:0;height:var(--apph,auto);display:flex;flex-direction:column;overflow:hidden}
+body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
 header{position:relative;flex:none}
 main{flex:1;min-height:0;width:100%;max-width:none;margin:-20px 0 -22px;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:38px max(14px,calc((100% - 832px)/2)) 46px}
 nav.tabs{position:relative;flex:none}
@@ -357,7 +357,8 @@ body.hide-amt .pm .meta{filter:blur(7px)}
 /* ===== หน้าเดือนนี้ + ปุ่ม + + หน้าแรก (ธ.ค. 2569) ===== */
 #btnEye,#btnApps{display:none!important}
 .mleft{padding:14px 18px;margin-bottom:12px}.mio{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);line-height:1.5}.mio b{color:var(--text)}
-.mlist>.pl:first-child{border-top:0}.csum{border-bottom:0}.csum b{font-size:25px}
+.mlist>.pl:first-child{border-top:0}
+html.sgap{background:linear-gradient(var(--g),var(--g)) 0 0/100% 50% no-repeat #fff}html.sgap nav.tabs{padding-bottom:4px}html.sgap header{padding-top:calc(env(safe-area-inset-top) + 22px)}
 .mlist .pn>b{display:block;font-size:22px;line-height:1.5}.paybtn{min-width:78px;min-height:44px;font-size:21px;border-radius:14px}
 .qh{color:var(--mute);line-height:1.6;margin:10px 2px 4px}.qg2,.qg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .qcat{border:1px solid var(--edge);border-radius:18px;background:#fff;min-height:64px;padding:6px 8px;font-size:24px;font-weight:700;line-height:1.5;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 0 var(--edge)}.qcat.qin{background:#d9efe2;color:var(--g2);font-size:21px;padding:6px 2px;white-space:nowrap}.qg2.sm .qcat{min-height:50px;font-size:21px;font-weight:400}
@@ -693,7 +694,7 @@ function dueItems(m, all) {
 }
 function payItem(key, back) {
   const [k, id] = key.split(':'), it = dueItems(walletM, true).find(x => x.key === key), l = it ? null : (k === 'card' ? null : lastPaid(walletM, key)), paid = k !== 'card' && planReal(walletM, key) > 0;
-  walletPad('spend', null, k === 'exp' ? 'bill' : k, back, { pick: k === 'exp' ? id : k + ':' + id, amt: paid ? 0 : it?.a || l?.a || 0, why: it?.why || (l && !paid ? 'ใส่ให้เท่าครั้งก่อน' : ''), skip: it && !paid ? key : null });
+  walletPad('spend', null, k === 'exp' ? 'bill' : k, back, { pick: k === 'exp' ? id : k + ':' + id, amt: paid ? 0 : it?.a || l?.a || 0, why: it?.why || (l && !paid ? 'ใส่ให้เท่าครั้งก่อน' : '') });
 }
 // ร่างของเดือน ใช้กับรายการเดิม สลิป มูลค่าพอร์ต และบันทึกเพิ่มเติม · ทุกอย่างบันทึกทันที
 function ensureDraft(m) { if (!draft || draft.m !== m || (!$('#dlg').open && (db.months[m]?.savedAt || 0) !== (draft.base || 0))) { localStorage.removeItem(DRAFT_KEY); draft = makeDraft(m); } return draft; }
@@ -804,8 +805,8 @@ function homeHTML() {
       <div class="hint"><b class="num" id="goalPct">${pct(have, g.target)}</b> ${left > 0 ? `ของ ${money(g.target)}` : 'ถึงเป้าแล้ว'}</div>
       ${grow ? `<div class="hint num ${grow > 0 ? 'pos' : 'neg'}">${ref === now ? 'เดือนนี้' : ymLabel(ref).split(' ')[0]}${grow > 0 ? 'โตขึ้น' : 'ลดลง'} ${money(Math.abs(grow))}</div>` : ''}</div></div>`;
   // เงินเหลือเดือนนี้
-  { const wm = db.months[now], f = flowOf(wm), n = dueItems(now).length, v = f ? r2(wm.close ? f.left + wx(wm).closeT : f.left) : 0;
-    h += `<button class="hmoney" data-act="go-wallet"><span>เงินเหลือเดือน${ymLabel(now).split(' ')[0]}</span><b class="num">${mny(v)} <small>บาท</small></b><span class="hmf"><span>${!f || !f.income ? 'ยังไม่ได้ลงเงินเข้า' : wm.close ? 'ปิดเดือนแล้ว' : n ? `ยังไม่ได้จ่าย ${n} รายการ` : 'จ่ายครบทุกรายการแล้ว'}</span><b>ดูรายการ ›</b></span></button>`; }
+  { const wm = db.months[now], f = flowOf(wm), v = f ? r2(wm.close ? f.left + wx(wm).closeT : f.left) : 0;
+    h += `<button class="hmoney" data-act="go-wallet"><span>เงินเหลือเดือน${ymLabel(now).split(' ')[0]}</span><b class="num">${mny(v)} <small>บาท</small></b><span class="hmf"><span>${!f || !f.income ? 'ยังไม่ได้ลงเงินเข้า' : wm.close ? 'ปิดเดือนแล้ว' : 'ดูหรือเพิ่มรายการของเดือน'}</span><b>เปิด ›</b></span></button>`; }
   // หนี้รวม (หนี้ที่ผ่อนเป็นงวด)
   const ds = live(set.debts), sumA = ds.reduce((t, d) => t + debtStart(d), 0), sumB = ds.reduce((t, d) => t + debtAt(d, now).bal, 0);
   if (ds.length && sumA > 1) {
@@ -1774,26 +1775,22 @@ function walletHTML() {
   h += `<div class="card mleft"><div class="meta">${closed ? 'ปิดเดือนแล้ว เงินที่เหลือ' : m === now ? 'เงินเหลือตอนนี้' : 'เงินเหลือของเดือนนี้'}</div><div class="wbig num ${left < 0 ? 'neg' : ''}">${mny(left)} <span style="font-size:24px">บาท</span></div>
     <div class="mio"><span>เงินเข้า <b class="num">${mny(inT)}</b></span><span>จ่ายไปแล้ว <b class="num">${mny(r2(inT - left))}</b></span></div>${left < 0 && !closed ? '<div class="warn" style="margin-top:6px">จ่ายเกินเงินเข้า ถ้าถอนเงินเก็บหรือกู้มาใช้ กด + แล้วเลือก รายการที่ใช้ไม่บ่อย</div>' : ''}</div>`;
   // เรื่องที่ต้องทำก่อน: แสดงเฉพาะตอนที่มี
-  const A = [], C = [], al = (t, s, b, a, L = A) => L.push(`<div class="pl"><div class="pn"><b>${t}</b><div class="meta">${s}</div></div><button class="btn primary paybtn" ${a}>${b}</button></div>`), pm = ymAdd(m, -1), day = +todayISO().slice(8);
+  const A = [], al = (t, s, b, a) => A.push(`<div class="pl"><div class="pn"><b>${t}</b><div class="meta">${s}</div></div><button class="btn primary paybtn" ${a}>${b}</button></div>`), pm = ymAdd(m, -1), day = +todayISO().slice(8);
   if (!closed && m >= startYm()) {
     if (!(+md?.inc?.salary) && m <= now) { const l = prevDone(m), v = l ? +db.months[l].inc?.salary || 0 : 0; al('เงินเดือน', v ? `เดือนก่อน ${mny(v)}` : 'ยังไม่ได้ลง', 'ลง', 'data-act="m-salary"'); }
     const td = tutorDiff(m); if (td) al('เงินสอนพิเศษ', [td.add.length ? `รับเพิ่ม ${td.add.length} รายการ ${mny(r2(td.add.reduce((t, x) => t + (+x.a || 0), 0)))}` : '', td.del.length ? `ยกเลิก ${td.del.length} รายการ` : ''].filter(Boolean).join(' · '), 'ลง', `data-act="tutor-sync" data-m="${m}"`);
   }
   if (m === now) {
-    const nx = ymAdd(now, 1); let cSum = 0; cardsLive().forEach(c => { const b = cardBill(c, nx), d = cardDueDate(c, nx), r = r2(b.bill - b.real); if (d && r > 0 && dayDiff(d) <= 7) { cSum = r2(cSum + r); al(esc(c.name), `บิล ${mShort(nx)} ${mny(r)} ภายใน ${dShort(d)}`, 'ดู', `data-act="todo-card" data-m="${nx}"`, C); } });
-    if (C.length) C.unshift(`<h3>บิลบัตรใกล้ครบกำหนด</h3><div class="nwrow csum"><span>รวม ${C.length} ใบ</span><b class="num">${mny(cSum)} บาท</b></div>`);
     loanStats().open.filter(x => x.due && dayDiff(x.due) <= 1).slice(0, 3).forEach(x => al(`${esc(x.name)} ถึงกำหนดคืนเงิน`, `${mny(loanRest(x))} บาท`, 'ดู', `data-loan="${x.id}"`));
     if (day <= 10 && pm >= startYm() && isDone(pm) && !db.months[pm].close) al(`ปิดเดือน${ymLabel(pm).split(' ')[0]}`, 'เลือกว่าเงินที่เหลือไปไหน', 'ทำ', `data-act="todo-close" data-m="${pm}"`);
   }
   if (A.length) h += `<div class="step mlist">${A.join('')}</div>`;
-  if (C.length) h += `<div class="step mlist">${C.join('')}</div>`;
   if (closed) { const c = md.close, nm = (l, id) => l.find(x => x.id === id)?.name || '', ln = (o, l, t) => Object.entries(o || {}).map(([id, a]) => `<div class="nwrow"><span>${t} ${esc(nm(l, id))}</span><b class="num">${mny(a)}</b></div>`).join('');
     h += `<div class="card"><b>ปิดเดือนแล้ว</b>${ln(c.inv, set.assets, 'ลงพอร์ต')}${ln(c.sav, set.savings, 'ฝาก')}${ln(c.debt, set.debts, 'โปะ')}
       <div class="nwrow"><span>ยกไป${ymLabel(ymAdd(m, 1))}</span><b class="num ${c.carry < 0 ? 'neg' : ''}">${mny(c.carry)}</b></div>
       <button class="btn sm" data-act="w-unclose" style="margin-top:6px">ยกเลิกการปิดเดือน (เพื่อแก้รายการ)</button></div>`; }
-  // ยังไม่ได้จ่าย
-  const D = dueItems(m), sk = dueItems(m, true).length - D.length;
-  if (!closed && m >= startYm() && (D.length || sk || isDone(m))) h += `<div class="step mlist"><h3>ยังไม่ได้จ่าย<span class="tot meta">${D.length ? D.length + ' รายการ' : ''}</span></h3>${D.length ? D.map(x => `<div class="pl"><div class="pn"><b>${esc(x.n)}</b><div class="meta">${x.s}</div>${x.due ? `<div class="meta">ภายใน ${dShort(x.due)} ${duePill({ due: x.due })}</div>` : ''}</div><button class="btn primary paybtn" data-pay="${x.key}" aria-label="${x.act} ${esc(x.n)}">${x.act}</button></div>`).join('') : '<div class="pos" style="padding:4px 0">จ่ายครบทุกรายการแล้ว</div>'}${sk ? `<button class="copen" data-act="m-unskip">ไม่จ่ายเดือนนี้ ${sk} รายการ · นำกลับมา</button>` : ''}</div>`;
+  // บิล บัตร หนี้: ไม่แสดงรายการเอง ให้เลือกเองจากปุ่มนี้
+  if (!closed && m >= startYm()) h += `<div class="step mpick"><button class="qrow" data-act="m-pick"><span class="grow"><b>จ่ายบิล บัตร หรือหนี้</b><span class="meta">เลือกรายการที่จะจ่าย</span></span><span class="qarr" aria-hidden="true">›</span></button></div>`;
   // จ่ายแล้ว + เงินเข้า: รวมรายการที่เคยลงในหน้ารดน้ำ (data-slot) กับรายการจากปุ่ม + (data-w)
   const G = waterGroups(), cu = cardUse(m), wl = md?.w || [];
   const wRow = e => rowHTML({ id: e.id, ico: e.k === 's' ? null : itemIco(e.c), name: itemLabel(e), sub: [e.d ? dShort(e.d) : '', e.k === 's' && cardCat(e.c) ? 'จ่ายบิลบัตร' : '', e.c === 'inc' ? '' : e.n, e.c.startsWith('debt:') ? (e.k === 'o' ? debtRowTxt(e.c.slice(5), m, e.id) || 'ยอดหนี้ลดลง' : 'ยอดหนี้เพิ่มขึ้น') : '', e.via ? 'จ่ายด้วย ' + (set.debts.find(x => x.id === String(e.via).slice(5))?.name || 'หนี้') + ' · ยอดหนี้เพิ่มขึ้น' : ''].filter(Boolean).join(' · '), a: e.a, fixed: closed }, 0, 'w');
@@ -2113,7 +2110,7 @@ const ACT = {
   'plan-clear': () => planClearSheet(),
   'm-salary': () => salaryPad(walletM),
   'm-all': () => { monthAll = !monthAll; render(); },
-  'm-unskip': () => putWallet(walletM, x => { delete x.skip; }),
+  'm-pick': () => pickSheet('pay', closeSheet),
   'w-tab': b => { walletTab = b.dataset.t; render(); },
   'go-card': () => { walletTab = 'card'; walletM = thisYm(); go('wallet'); },
   'debt-add': () => debtAddSheet(),
@@ -2580,12 +2577,11 @@ if (!localStorage.getItem('plook-signed-in')) migrateCats();
 render(); showSync();
 document.fonts.ready.then(() => render());
 loadFirebase().catch(e => { console.warn(e); syncState = 'error'; showSync(); });
-/* iPhone แบบแอปบนหน้าจอโฮม: iOS บางรุ่นให้ความสูงหน้าขาดไปเท่าแถบสถานะ เมนูล่างจึงลอยเหนือขอบจอ ให้ใช้ความสูงจอจริงแทน */
+/* iPhone แบบแอปบนหน้าจอโฮม: iOS บางรุ่นให้ความสูงหน้าขาดไปเท่าแถบสถานะ และวาดเลยขอบนั้นไม่ได้ (เมนูจะถูกตัด)
+   จึงให้พื้นที่ใต้เมนูเป็นสีขาวต่อเนื่องกับเมนู และเลื่อนหัวแอปลงให้พ้นแถบเบลอด้านบน */
 function fitScreen() {
-  const st = document.documentElement.style; st.removeProperty('--apph');
-  if (!navigator.standalone || !/iPhone/.test(navigator.userAgent) || innerWidth > innerHeight) return;
   const gap = screen.height - document.body.getBoundingClientRect().height;
-  if (gap > 0 && gap <= 80) st.setProperty('--apph', screen.height + 'px');
+  document.documentElement.classList.toggle('sgap', !!navigator.standalone && /iPhone/.test(navigator.userAgent) && innerWidth < innerHeight && gap > 0 && gap <= 80);
 }
 fitScreen(); addEventListener('resize', fitScreen); addEventListener('pageshow', fitScreen);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
