@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-26a">
+<meta name="app-ver" content="2026-12-30a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13734a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -293,7 +293,7 @@ body.hide-amt .num:not(input),body.hide-amt .pl .in.num:not(:focus),body.hide-am
 /* ===== โครงหน้า: เลื่อนเฉพาะเนื้อหา หัวแอปและเมนูล่างอยู่กับที่ (กันแถบเบลอของ iOS ทับหัวแอป) ===== */
 @media screen{
 html{height:100%;overflow:hidden}
-body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+body{position:fixed;inset:0;height:var(--apph,auto);display:flex;flex-direction:column;overflow:hidden}
 header{position:relative;flex:none}
 main{flex:1;min-height:0;width:100%;max-width:none;margin:-20px 0 -22px;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:38px max(14px,calc((100% - 832px)/2)) 46px}
 nav.tabs{position:relative;flex:none}
@@ -357,6 +357,7 @@ body.hide-amt .pm .meta{filter:blur(7px)}
 /* ===== หน้าเดือนนี้ + ปุ่ม + + หน้าแรก (ธ.ค. 2569) ===== */
 #btnEye,#btnApps{display:none!important}
 .mleft{padding:14px 18px;margin-bottom:12px}.mio{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);line-height:1.5}.mio b{color:var(--text)}
+.mlist>.pl:first-child{border-top:0}.csum{border-bottom:0}.csum b{font-size:25px}
 .mlist .pn>b{display:block;font-size:22px;line-height:1.5}.paybtn{min-width:78px;min-height:44px;font-size:21px;border-radius:14px}
 .qh{color:var(--mute);line-height:1.6;margin:10px 2px 4px}.qg2,.qg3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .qcat{border:1px solid var(--edge);border-radius:18px;background:#fff;min-height:64px;padding:6px 8px;font-size:24px;font-weight:700;line-height:1.5;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 0 var(--edge)}.qcat.qin{background:#d9efe2;color:var(--g2);font-size:21px;padding:6px 2px;white-space:nowrap}.qg2.sm .qcat{min-height:50px;font-size:21px;font-weight:400}
@@ -1448,7 +1449,7 @@ function cardsHTML() {
   cs.forEach(c => { const b = cardBill(c, m), d = cardDueDate(c, m), o = cardOwe(c), rest = r2(b.bill - b.real), op = cardOpen.has(c.id), inc = billItems(c, m, true);
     const part = [b.carry ? [b.carry > 0 ? (m === c.start ? 'ยอดค้างตอนเริ่มบันทึก' : 'ค้างจากเดือนก่อน') : 'จ่ายเกินไว้', b.carry] : 0, b.int ? ['ดอกเบี้ย (ประมาณ)', b.int] : 0].filter(Boolean);
     h += `<div class="step cardbox"><div class="mini">${icoHTML(c)}<div class="grow"><div class="nm">${esc(c.name)}</div>${[c.cut ? 'ตัดรอบวันที่ ' + c.cut : '', d && !b.before ? 'จ่ายภายใน ' + dShort(d) : ''].filter(Boolean).map(x => `<div class="meta">${x}</div>`).join('') || `<div class="meta">${CARD_T[c.type].t}</div>`}</div><button class="btn ghost sm" data-cedit="${c.id}" aria-label="แก้ไข ${esc(c.name)}">แก้ไข</button></div>
-      <div class="row" style="margin-top:6px"><span class="grow">บิล${mShort(m)} ${cardPill(c, m, b)}</span><b class="big num" style="color:var(--exp-t)">${mny(b.bill)}</b></div>
+      <div class="row" style="margin-top:6px"><span class="grow">บิล ${mShort(m)} ${cardPill(c, m, b)}</span><b class="big num" style="color:var(--exp-t)">${mny(b.bill)}</b></div>
       ${b.before ? `<div class="hint">เริ่มบันทึกบัตรนี้ตั้งแต่บิล${ymLabel(c.start)}</div>` : b.bill > 0 ? `<div class="hint">${[b.min ? `ขั้นต่ำ ${mny(b.min)}` : 'ยังไม่ได้ใส่ % ขั้นต่ำ', b.plan != null && !b.real ? `วางแผนจ่าย ${mny(b.plan)}` : '', b.set ? 'ตามใบแจ้งหนี้' : ''].filter(Boolean).join(' · ')}</div>` : '<div class="hint">ไม่มียอดที่ต้องจ่าย</div>'}
       ${+c.limit ? `<div class="wbar" style="height:10px;margin:6px 0 2px"><span style="width:${Math.max(0, Math.min(100, o / c.limit * 100))}%;background:${o > c.limit * .8 ? 'var(--red)' : 'var(--leaf)'}"></span></div><div class="hint">ใช้วงเงิน ${money(o)} / ${money(c.limit)}</div>` : ''}
       ${b.items.length || part.length || inc.length ? `<button class="copen" data-copen="${c.id}">${op ? '▾' : '›'} ในบิลนี้มีอะไรบ้าง (${b.items.length + part.length + inc.length})</button>${op ? part.map(([t, a]) => `<div class="nwrow"><span>${t}</span><b class="num">${mny(a)}</b></div>`).join('') + b.items.map(x => rowHTML({ id: x.t.id, name: x.t.n || CARD_T[c.type].act, sub: txSub(c, x), a: x.a }, 0, 'ctx')).join('') + (inc.length ? `<div class="psub">รวมอยู่ในยอดที่ใส่ไว้แล้ว</div>${inc.map(x => rowHTML({ id: x.t.id, name: x.t.n || CARD_T[c.type].act, sub: txSub(c, x), a: x.a }, 0, 'ctx')).join('')}` : '') + (b.set && r2(b.calc) !== r2(b.bill) ? `<div class="hint">รายการรวมได้ ${mny(b.calc)} แต่ใช้ยอดตามใบแจ้งหนี้ ${mny(b.bill)}</div>` : '') : ''}` : ''}
@@ -1773,17 +1774,19 @@ function walletHTML() {
   h += `<div class="card mleft"><div class="meta">${closed ? 'ปิดเดือนแล้ว เงินที่เหลือ' : m === now ? 'เงินเหลือตอนนี้' : 'เงินเหลือของเดือนนี้'}</div><div class="wbig num ${left < 0 ? 'neg' : ''}">${mny(left)} <span style="font-size:24px">บาท</span></div>
     <div class="mio"><span>เงินเข้า <b class="num">${mny(inT)}</b></span><span>จ่ายไปแล้ว <b class="num">${mny(r2(inT - left))}</b></span></div>${left < 0 && !closed ? '<div class="warn" style="margin-top:6px">จ่ายเกินเงินเข้า ถ้าถอนเงินเก็บหรือกู้มาใช้ กด + แล้วเลือก รายการที่ใช้ไม่บ่อย</div>' : ''}</div>`;
   // เรื่องที่ต้องทำก่อน: แสดงเฉพาะตอนที่มี
-  const A = [], al = (t, s, b, a) => A.push(`<div class="pl"><div class="pn"><b>${t}</b><div class="meta">${s}</div></div><button class="btn primary paybtn" ${a}>${b}</button></div>`), pm = ymAdd(m, -1), day = +todayISO().slice(8);
+  const A = [], C = [], al = (t, s, b, a, L = A) => L.push(`<div class="pl"><div class="pn"><b>${t}</b><div class="meta">${s}</div></div><button class="btn primary paybtn" ${a}>${b}</button></div>`), pm = ymAdd(m, -1), day = +todayISO().slice(8);
   if (!closed && m >= startYm()) {
     if (!(+md?.inc?.salary) && m <= now) { const l = prevDone(m), v = l ? +db.months[l].inc?.salary || 0 : 0; al('เงินเดือน', v ? `เดือนก่อน ${mny(v)}` : 'ยังไม่ได้ลง', 'ลง', 'data-act="m-salary"'); }
     const td = tutorDiff(m); if (td) al('เงินสอนพิเศษ', [td.add.length ? `รับเพิ่ม ${td.add.length} รายการ ${mny(r2(td.add.reduce((t, x) => t + (+x.a || 0), 0)))}` : '', td.del.length ? `ยกเลิก ${td.del.length} รายการ` : ''].filter(Boolean).join(' · '), 'ลง', `data-act="tutor-sync" data-m="${m}"`);
   }
   if (m === now) {
-    const nx = ymAdd(now, 1); cardsLive().forEach(c => { const b = cardBill(c, nx), d = cardDueDate(c, nx), r = r2(b.bill - b.real); if (d && r > 0 && dayDiff(d) <= 7) al(esc(c.name), `บิล${mShort(nx)} ${mny(r)} ภายใน ${dShort(d)}`, 'ดู', `data-act="todo-card" data-m="${nx}"`); });
+    const nx = ymAdd(now, 1); let cSum = 0; cardsLive().forEach(c => { const b = cardBill(c, nx), d = cardDueDate(c, nx), r = r2(b.bill - b.real); if (d && r > 0 && dayDiff(d) <= 7) { cSum = r2(cSum + r); al(esc(c.name), `บิล ${mShort(nx)} ${mny(r)} ภายใน ${dShort(d)}`, 'ดู', `data-act="todo-card" data-m="${nx}"`, C); } });
+    if (C.length) C.unshift(`<h3>บิลบัตรใกล้ครบกำหนด</h3><div class="nwrow csum"><span>รวม ${C.length} ใบ</span><b class="num">${mny(cSum)} บาท</b></div>`);
     loanStats().open.filter(x => x.due && dayDiff(x.due) <= 1).slice(0, 3).forEach(x => al(`${esc(x.name)} ถึงกำหนดคืนเงิน`, `${mny(loanRest(x))} บาท`, 'ดู', `data-loan="${x.id}"`));
     if (day <= 10 && pm >= startYm() && isDone(pm) && !db.months[pm].close) al(`ปิดเดือน${ymLabel(pm).split(' ')[0]}`, 'เลือกว่าเงินที่เหลือไปไหน', 'ทำ', `data-act="todo-close" data-m="${pm}"`);
   }
   if (A.length) h += `<div class="step mlist">${A.join('')}</div>`;
+  if (C.length) h += `<div class="step mlist">${C.join('')}</div>`;
   if (closed) { const c = md.close, nm = (l, id) => l.find(x => x.id === id)?.name || '', ln = (o, l, t) => Object.entries(o || {}).map(([id, a]) => `<div class="nwrow"><span>${t} ${esc(nm(l, id))}</span><b class="num">${mny(a)}</b></div>`).join('');
     h += `<div class="card"><b>ปิดเดือนแล้ว</b>${ln(c.inv, set.assets, 'ลงพอร์ต')}${ln(c.sav, set.savings, 'ฝาก')}${ln(c.debt, set.debts, 'โปะ')}
       <div class="nwrow"><span>ยกไป${ymLabel(ymAdd(m, 1))}</span><b class="num ${c.carry < 0 ? 'neg' : ''}">${mny(c.carry)}</b></div>
@@ -1794,7 +1797,7 @@ function walletHTML() {
   // จ่ายแล้ว + เงินเข้า: รวมรายการที่เคยลงในหน้ารดน้ำ (data-slot) กับรายการจากปุ่ม + (data-w)
   const G = waterGroups(), cu = cardUse(m), wl = md?.w || [];
   const wRow = e => rowHTML({ id: e.id, ico: e.k === 's' ? null : itemIco(e.c), name: itemLabel(e), sub: [e.d ? dShort(e.d) : '', e.k === 's' && cardCat(e.c) ? 'จ่ายบิลบัตร' : '', e.c === 'inc' ? '' : e.n, e.c.startsWith('debt:') ? (e.k === 'o' ? debtRowTxt(e.c.slice(5), m, e.id) || 'ยอดหนี้ลดลง' : 'ยอดหนี้เพิ่มขึ้น') : '', e.via ? 'จ่ายด้วย ' + (set.debts.find(x => x.id === String(e.via).slice(5))?.name || 'หนี้') + ' · ยอดหนี้เพิ่มขึ้น' : ''].filter(Boolean).join(' · '), a: e.a, fixed: closed }, 0, 'w');
-  const cRow = ({ c, t, d, i }) => rowHTML({ id: t.id, ico: c, name: (t.cat ? catName(t.cat) : t.n || CARD_T[c.type].act) + (t.cat && t.n && t.n !== catName(t.cat) ? ' · ' + t.n : ''), sub: [dShort(d), c.name, txN(t) > 1 ? `ผ่อน ${txN(t)} งวด` : t.rep ? 'ทุกเดือน' : '', `ไปจ่ายในบิล${ymShort(ymAdd(cardDueM(c, t.d), i))}`].filter(Boolean).join(' · '), a: t.a }, 0, 'ctx');
+  const cRow = ({ c, t, d, i }) => rowHTML({ id: t.id, ico: c, name: (t.cat ? catName(t.cat) : t.n || CARD_T[c.type].act) + (t.cat && t.n && t.n !== catName(t.cat) ? ' · ' + t.n : ''), sub: [dShort(d), c.name, txN(t) > 1 ? `ผ่อน ${txN(t)} งวด` : t.rep ? 'ทุกเดือน' : '', `ไปจ่ายในบิล ${ymShort(ymAdd(cardDueM(c, t.d), i))}`].filter(Boolean).join(' · '), a: t.a }, 0, 'ctx');
   const sRow = r => rowHTML({ ...r, neg: false, fixed: closed || r.fixed }, 0, 'slot');
   const outs = [...wl.filter(e => e.k !== 't').map(e => ({ d: e.d || '', h: wRow(e) })), ...cu.map(x => ({ d: x.d, h: cRow(x) }))].sort((a, b) => b.d.localeCompare(a.d)).map(x => x.h).concat([...G.debt, ...G.exp, ...G.sav.filter(r => !r.neg), ...G.inv].map(sRow));
   const ins = [...G.inc, ...G.sav.filter(r => r.neg)].map(sRow).concat(wl.filter(e => e.k === 't').sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(wRow)), show = monthAll ? outs : outs.slice(0, 5);
@@ -1856,7 +1859,7 @@ function walletPad(kind, id, type, back, pre) {
   const opts = spend ? {
     exp: [...dayCats().map(c => ({ v: c.id, name: `${c.emoji} ${c.name}` })), ],
     bill: billCats().filter(c => !lk.has(c.id)).map(c => ({ v: c.id, name: `${c.emoji} ${c.name}`, tip: base('exp:' + c.id) })),
-    card: cardsLive().map(c => { const k = m < c.start ? c.start : m, b = cardBill(c, k), rest = Math.max(0, r2(b.bill - (k === m ? b.real : 0))), mn = Math.max(0, r2(b.min - b.real)); return { v: 'card:' + c.id, ico: c, name: c.name, sub: `บิล${mShort(k)} เหลือจ่าย ${mny(rest)}`, quick: [rest ? ['เต็ม', rest] : 0, mn && mn < rest ? ['ขั้นต่ำ', mn] : 0].filter(Boolean) }; }),
+    card: cardsLive().map(c => { const k = m < c.start ? c.start : m, b = cardBill(c, k), rest = Math.max(0, r2(b.bill - (k === m ? b.real : 0))), mn = Math.max(0, r2(b.min - b.real)); return { v: 'card:' + c.id, ico: c, name: c.name, sub: `บิล ${mShort(k)} เหลือจ่าย ${mny(rest)}`, quick: [rest ? ['เต็ม', rest] : 0, mn && mn < rest ? ['ขั้นต่ำ', mn] : 0].filter(Boolean) }; }),
     debt: live(set.debts).map(x => ({ v: 'debt:' + x.id, ico: x, name: x.name, sub: 'คงเหลือ ' + money(debtAt(x, m).bal), tip: base('debt:' + x.id), quick: +x.payment ? [['งวดละ', +x.payment]] : [] })),
     loan: [...loans.filter(x => loanRest(x) > 0 || e?.c === 'loan:' + x.id).map(person), ...(e ? [] : [{ v: 'loan:new', ico: ico('heart', '#1f8a5b'), name: '+ คนใหม่', sub: 'พิมพ์ชื่อด้านล่าง', note: 'ชื่อผู้ยืม', req: true }])],
     sav: live(set.savings).map(s => ({ v: 'sav:' + s.id, ico: s, name: s.name, sub: 'มีอยู่ ' + money(savAt(s, m)), tip: base(`sav:${s.id}:dep`) })),
@@ -2577,6 +2580,14 @@ if (!localStorage.getItem('plook-signed-in')) migrateCats();
 render(); showSync();
 document.fonts.ready.then(() => render());
 loadFirebase().catch(e => { console.warn(e); syncState = 'error'; showSync(); });
+/* iPhone แบบแอปบนหน้าจอโฮม: iOS บางรุ่นให้ความสูงหน้าขาดไปเท่าแถบสถานะ เมนูล่างจึงลอยเหนือขอบจอ ให้ใช้ความสูงจอจริงแทน */
+function fitScreen() {
+  const st = document.documentElement.style; st.removeProperty('--apph');
+  if (!navigator.standalone || !/iPhone/.test(navigator.userAgent) || innerWidth > innerHeight) return;
+  const gap = screen.height - document.body.getBoundingClientRect().height;
+  if (gap > 0 && gap <= 80) st.setProperty('--apph', screen.height + 'px');
+}
+fitScreen(); addEventListener('resize', fitScreen); addEventListener('pageshow', fitScreen);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 // แอปที่เปิดค้างไว้ข้ามวัน/ข้ามเดือน: กลับมาเปิดแล้วให้เดือนในหน้าใช้จ่ายและแถบเตือนรดน้ำเป็นปัจจุบัน
 let lastYmSeen = thisYm();
